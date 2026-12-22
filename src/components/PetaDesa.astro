@@ -2,24 +2,27 @@
 import { DESA_CONFIG as desa } from '../desa.config';
 import SketsaPeta from './SketsaPeta.astro';
 import 'leaflet/dist/leaflet.css';
-const kategori = [...new Set(desa.fasilitas.map((f) => f.kategori))];
+const jumlahKategori = new Map<string, number>();
+for (const { kategori } of desa.fasilitas) jumlahKategori.set(kategori, (jumlahKategori.get(kategori) ?? 0) + 1);
+const paletPin = ['#95541f', '#23624a', '#285e99', '#a33259', '#a33b30', '#675097', '#446b20', '#856318'];
+const kategori = Array.from(jumlahKategori, ([nama, jumlah], i) => ({ nama, jumlah, warna: paletPin[i % paletPin.length] }));
+const warnaKategori = new Map(kategori.map(({ nama, warna }) => [nama, warna]));
 const lapisan = [
   { id: 'batas', nama: 'Batas desa', contoh: desa.contoh.batas },
   { id: 'dusun', nama: 'Wilayah dusun', contoh: desa.contoh.poligonDusun },
-  { id: 'fasilitas', nama: 'Titik fasilitas', contoh: desa.contoh.fasilitas },
 ];
 ---
 <section id="peta" class="bingkai bagian" aria-labelledby="judul-peta">
   <div class="kepala-bagian">
     <div><p class="penanda">01 / Peta wilayah</p><h2 id="judul-peta">Jelajahi peta desa</h2></div>
-    <p>Aktifkan lapisan peta atau pilih fasilitas untuk melihat rincian lokasinya.</p>
+    <p>Centang kategori di bawah peta untuk menyaring titik dan direktori fasilitas.</p>
   </div>
   <div class="atlas">
     <div class="kolom-peta">
       <div class="kanvas-peta">
         <div id="peta-interaktif" role="region" aria-label="Peta interaktif"></div>
         <div id="peta-cadangan">
-          <SketsaPeta />
+          <SketsaPeta warnaKategori={warnaKategori} />
           <div class="status-peta"><span id="status-peta" role="status">Memuat peta interaktif…</span><button type="button" id="coba-peta" hidden>Coba lagi</button></div>
           <noscript><p class="tanpa-skrip">Aktifkan JavaScript untuk memakai peta interaktif.</p></noscript>
         </div>
@@ -27,8 +30,24 @@ const lapisan = [
       <fieldset class="lapisan">
         <legend>Lapisan peta</legend>
         {lapisan.map(({ id, nama, contoh }) => (
-          <label><input type="checkbox" data-lapisan={id} checked disabled /><span class:list={['simbol', id]}></span><span>{nama}{contoh && <small> · contoh</small>}</span></label>
+          <label><input type="checkbox" data-lapisan={id} checked disabled /><span class:list={['simbol', id]} aria-hidden="true"></span><span>{nama}{contoh && <small> · contoh</small>}</span></label>
         ))}
+        {kategori.length > 0 && <>
+          <label><input type="checkbox" id="semua-titik" checked disabled /><strong>Titik fasilitas</strong>{desa.contoh.fasilitas && <small>· contoh</small>}</label>
+          <div class="aksi-kategori" role="group" aria-label="Pilihan cepat kategori fasilitas">
+            <button type="button" id="pilih-kategori" aria-label="Pilih semua kategori fasilitas" disabled>Semua</button>
+            <button type="button" id="kosongkan-kategori" aria-label="Kosongkan pilihan kategori fasilitas" disabled>Kosongkan</button>
+          </div>
+          <div class="kategori-peta" role="group" aria-label="Kategori fasilitas">
+            {kategori.map(({ nama, jumlah, warna }) => (
+              <label>
+                <input type="checkbox" data-kategori={nama} data-warna={warna} checked disabled />
+                <span class="simbol pin-warna" style={`--warna-pin: ${warna}`} aria-hidden="true"></span>
+                <span>{nama} <small>({jumlah})</small></span>
+              </label>
+            ))}
+          </div>
+        </>}
       </fieldset>
     </div>
     <aside class="direktori" aria-labelledby="judul-direktori">
@@ -40,10 +59,6 @@ const lapisan = [
           <input id="cari-fasilitas" placeholder="Nama fasilitas atau dusun" autocomplete="off" />
           <button id="hapus-cari" type="button" aria-label="Hapus pencarian" hidden>×</button>
         </div>
-        <div class="filter" aria-label="Filter kategori" role="group">
-          <button type="button" data-kategori="" aria-pressed="true">Semua</button>
-          {kategori.map((nama) => <button type="button" data-kategori={nama} aria-pressed="false">{nama}</button>)}
-        </div>
       </div>
       <p class="hasil" id="hasil-fasilitas" role="status">{desa.fasilitas.length} fasilitas</p>
       <div class="daftar-gulung">
@@ -52,7 +67,7 @@ const lapisan = [
             <li><button type="button" data-fasilitas={i}><span class="nomor-fasilitas" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><span><strong>{nama}</strong><small>{kategori} · {dusun}</small></span><span class="buka-fasilitas" aria-hidden="true">›</span></button></li>
           ))}
         </ul>
-        <p class="kosong" id="fasilitas-kosong" hidden>Tidak ada fasilitas yang cocok. Coba kata kunci atau kategori lain.</p>
+        <p class="kosong" id="fasilitas-kosong" hidden></p>
       </div>
     </aside>
   </div>
@@ -78,22 +93,28 @@ const lapisan = [
   const status = ambil('status-peta');
   const coba = ambil<HTMLButtonElement>('coba-peta');
   const lapisanInput = Array.from(document.querySelectorAll<HTMLInputElement>('[data-lapisan]'));
-  const tombolKategori = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-kategori]'));
+  const kategoriInput = Array.from(document.querySelectorAll<HTMLInputElement>('[data-kategori]'));
+  const warnaKategori = new Map(kategoriInput.map(({ dataset }) => [dataset.kategori!, dataset.warna!]));
+  const semuaTitik = document.querySelector<HTMLInputElement>('#semua-titik');
+  const pilihKategori = document.querySelector<HTMLButtonElement>('#pilih-kategori');
+  const kosongkanKategori = document.querySelector<HTMLButtonElement>('#kosongkan-kategori');
+  const pinSketsa = Array.from(cadangan.querySelectorAll<SVGCircleElement>('[data-pin-sketsa]'));
   const tombolFasilitas = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-fasilitas]'));
   const cari = ambil<HTMLInputElement>('cari-fasilitas');
   const hapus = ambil<HTMLButtonElement>('hapus-cari');
   const detail = ambil<HTMLDialogElement>('detail-fasilitas');
   const tautan = ambil<HTMLAnchorElement>('tautan-detail');
-  let kategori = '';
   let peta: LeafletMap | undefined;
   let lapisan: Record<string, LayerGroup> = {};
   let pin: Marker[] = [];
   let siap = false;
   let imporGagal = false;
   let fokusAwal: HTMLElement | null = null;
+  let fasilitasAktif: number | undefined;
 
   function tampilkanDetail(indeks: number) {
     const fasilitas = desa.fasilitas[indeks];
+    fasilitasAktif = indeks;
     fokusAwal = document.activeElement as HTMLElement | null;
     ambil('nama-detail').textContent = fasilitas.nama;
     ambil('kategori-detail').textContent = fasilitas.kategori;
@@ -106,37 +127,72 @@ const lapisan = [
 
   function saring() {
     const kata = cari.value.trim().toLocaleLowerCase('id-ID');
+    const kategoriTerpilih = new Set(kategoriInput.filter((input) => input.checked).map((input) => input.dataset.kategori));
     let jumlah = 0;
     hapus.hidden = cari.value.length === 0;
-    tombolKategori.forEach((tombol) => tombol.setAttribute('aria-pressed', String(tombol.dataset.kategori === kategori)));
+    if (semuaTitik) {
+      semuaTitik.checked = kategoriTerpilih.size === kategoriInput.length;
+      semuaTitik.indeterminate = kategoriTerpilih.size > 0 && !semuaTitik.checked;
+    }
     desa.fasilitas.forEach((f, i) => {
-      const cocok = (!kategori || f.kategori === kategori) && `${f.nama} ${f.kategori} ${f.dusun}`.toLocaleLowerCase('id-ID').includes(kata);
+      const cocok = kategoriTerpilih.has(f.kategori) && `${f.nama} ${f.kategori} ${f.dusun}`.toLocaleLowerCase('id-ID').includes(kata);
       tombolFasilitas[i].closest('li')!.hidden = !cocok;
+      pinSketsa[i].toggleAttribute('hidden', !cocok);
       if (cocok) jumlah++;
       if (pin[i]) {
         if (cocok) lapisan.fasilitas.addLayer(pin[i]);
         else lapisan.fasilitas.removeLayer(pin[i]);
       }
+      if (!cocok && fasilitasAktif === i && detail.open) detail.close();
     });
     ambil('hasil-fasilitas').textContent = `${jumlah} fasilitas`;
-    ambil('fasilitas-kosong').hidden = jumlah !== 0;
+    const kosong = ambil('fasilitas-kosong');
+    kosong.hidden = jumlah !== 0;
+    kosong.textContent = kategoriInput.length === 0
+      ? 'Belum ada fasilitas yang tercatat.'
+      : kategoriTerpilih.size === 0
+        ? 'Centang kategori di bawah peta untuk menampilkan fasilitas.'
+        : 'Tidak ada fasilitas yang cocok. Coba kata kunci atau kategori lain.';
+  }
+
+  function aturSemuaKategori(terpilih: boolean) {
+    kategoriInput.forEach((input) => { input.checked = terpilih; });
+    saring();
   }
 
   cari.addEventListener('input', saring);
   hapus.addEventListener('click', () => { cari.value = ''; saring(); cari.focus(); });
-  tombolKategori.forEach((tombol) => tombol.addEventListener('click', () => { kategori = tombol.dataset.kategori!; saring(); }));
+  kategoriInput.forEach((input) => input.addEventListener('change', saring));
+  semuaTitik?.addEventListener('change', () => aturSemuaKategori(semuaTitik.checked));
+  pilihKategori?.addEventListener('click', () => aturSemuaKategori(true));
+  kosongkanKategori?.addEventListener('click', () => aturSemuaKategori(false));
+  for (const kontrol of [...kategoriInput, semuaTitik, pilihKategori, kosongkanKategori]) {
+    if (kontrol) kontrol.disabled = false;
+  }
   tombolFasilitas.forEach((tombol, i) => tombol.addEventListener('click', () => {
-    if (siap && peta && peta.hasLayer(lapisan.fasilitas)) peta.panTo(desa.fasilitas[i].titik, { animate: false });
+    if (siap && peta) peta.panTo(desa.fasilitas[i].titik, { animate: false });
     tampilkanDetail(i);
   }));
   ambil('tutup-detail').addEventListener('click', () => detail.close());
-  detail.addEventListener('close', () => fokusAwal?.focus());
-  lapisanInput.forEach((input) => input.addEventListener('change', () => {
-    if (!peta || !siap) return;
-    const grup = lapisan[input.dataset.lapisan!];
+  detail.addEventListener('close', () => {
+    fasilitasAktif = undefined;
+    if (fokusAwal?.isConnected && !fokusAwal.closest('[hidden]')) fokusAwal.focus();
+    else cari.focus();
+  });
+  function aturLapisan(input: HTMLInputElement) {
+    const id = input.dataset.lapisan!;
+    cadangan.querySelector(`[data-sketsa-lapisan="${id}"]`)?.toggleAttribute('hidden', !input.checked);
+    if (!peta) return;
+    const grup = lapisan[id];
     if (input.checked) peta.addLayer(grup);
     else peta.removeLayer(grup);
-  }));
+  }
+  lapisanInput.forEach((input) => {
+    input.disabled = false;
+    input.addEventListener('change', () => aturLapisan(input));
+    aturLapisan(input);
+  });
+  saring();
 
   async function muatPeta() {
     siap = false;
@@ -145,7 +201,6 @@ const lapisan = [
     kanvas.inert = true;
     status.textContent = 'Memuat peta interaktif…';
     coba.hidden = true;
-    lapisanInput.forEach((input) => input.disabled = true);
     peta?.remove();
     peta = undefined;
     pin = [];
@@ -178,15 +233,19 @@ const lapisan = [
         fasilitas: L.layerGroup(),
       };
       pin = desa.fasilitas.map((f, i) => {
+        const simbol = document.createElement('span');
+        simbol.setAttribute('aria-hidden', 'true');
+        simbol.style.setProperty('--warna-pin', warnaKategori.get(f.kategori)!);
         const marker = L.marker(f.titik, {
           title: f.nama, alt: f.nama,
-          icon: L.divIcon({ className: 'pin-fasilitas', html: '<span aria-hidden="true"></span>', iconSize: [24, 29], iconAnchor: [12, 27] }),
+          icon: L.divIcon({ className: 'pin-fasilitas', html: simbol, iconSize: [24, 29], iconAnchor: [12, 27] }),
         });
         marker.on('add', () => marker.getElement()?.setAttribute('aria-label', f.nama));
         return marker.on('click', () => tampilkanDetail(i));
       });
       saring();
-      for (const input of lapisanInput) if (input.checked) map.addLayer(lapisan[input.dataset.lapisan!]);
+      lapisanInput.forEach(aturLapisan);
+      map.addLayer(lapisan.fasilitas);
 
       tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
@@ -204,7 +263,6 @@ const lapisan = [
       kanvas.removeAttribute('aria-hidden');
       kanvas.inert = false;
       cadangan.hidden = true;
-      lapisanInput.forEach((input) => input.disabled = false);
     } catch {
       peta?.remove();
       peta = undefined;

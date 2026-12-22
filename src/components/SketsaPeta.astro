@@ -1,6 +1,10 @@
 ---
 import { DESA_CONFIG as desa } from '../desa.config';
-const { mode = 'peta' } = Astro.props;
+interface Props {
+  mode?: 'peta' | 'sampul';
+  warnaKategori?: ReadonlyMap<string, string>;
+}
+const { mode = 'peta', warnaKategori } = Astro.props;
 const hero = mode === 'sampul';
 const lebar = hero ? 510 : 640;
 const tinggi = hero ? 370 : 470;
@@ -29,15 +33,17 @@ const judul = hero ? `Sketsa wilayah Desa ${desa.nama}` : `Peta statis Desa ${de
       <path d={`M-70,${65 + i * 15} Q${lebar * .29},${-50 + i * 16} ${lebar * .57},${36 + i * 15} T${lebar + 50},${12 + i * 15}`}/>
     ))}
   </g>
-  {desa.dusun.map((dusun, i) => <polygon points={titik(dusun.poligon)} fill={warna[i % warna.length]} stroke={hero ? '#9fc595' : '#72936f'} stroke-width="1"/>)}
-  <polygon points={titik(desa.batas)} fill="none" stroke={hero ? '#cbde9e' : '#285847'} stroke-width="2.5" stroke-linejoin="round"/>
-  {desa.dusun.map(({ nama, titikLabel }) => {
-    const [x, y] = posisi(titikLabel);
-    return <text x={x} y={y} text-anchor="middle" class="nama-sketsa">{nama}</text>;
-  })}
-  {!hero && desa.fasilitas.map(({ titik }) => {
+  <g data-sketsa-lapisan="dusun">
+    {desa.dusun.map((dusun, i) => <polygon points={titik(dusun.poligon)} fill={warna[i % warna.length]} stroke={hero ? '#9fc595' : '#72936f'} stroke-width="1"/>)}
+    {desa.dusun.map(({ nama, titikLabel }) => {
+      const [x, y] = posisi(titikLabel);
+      return <text x={x} y={y} text-anchor="middle" class="nama-sketsa">{nama}</text>;
+    })}
+  </g>
+  <polygon data-sketsa-lapisan="batas" points={titik(desa.batas)} fill="none" stroke={hero ? '#cbde9e' : '#285847'} stroke-width="2.5" stroke-linejoin="round"/>
+  {!hero && desa.fasilitas.map(({ titik, kategori }) => {
     const [x, y] = posisi(titik);
-    return <circle cx={x} cy={y} r="4.5" fill="#956123" stroke="#fffaf0" stroke-width="1.8"/>;
+    return <circle data-pin-sketsa cx={x} cy={y} r="5.5" fill={warnaKategori?.get(kategori)} stroke="#fffaf0" stroke-width="1.8"/>;
   })}
   <g transform={`translate(${lebar - 40} 34)`} class="arah-sketsa" aria-hidden="true">
     <text text-anchor="middle" y="0">U</text>
