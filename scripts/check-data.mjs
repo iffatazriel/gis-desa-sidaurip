@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { DESA_CONFIG as desa } from '../src/desa.config.ts';
+import { desaGeoJSON, fasilitasCSV } from '../src/ekspor-desa.ts';
 
 const sum = (items, key) => items.reduce((total, item) => total + item[key], 0);
 assert.equal(sum(desa.dusun, 'penduduk'), desa.penduduk, 'Jumlah penduduk seluruh dusun');
@@ -31,4 +32,59 @@ for (const fasilitas of desa.fasilitas) {
   assert.ok(contains(fasilitas.titik, desa.batas), `Fasilitas di luar desa: ${fasilitas.nama}`);
   assert.ok(dusun && contains(fasilitas.titik, dusun.poligon), `Fasilitas di luar dusun: ${fasilitas.nama}`);
 }
+
+const meterBujur = 111_320 * Math.cos(desa.pusat[0] * Math.PI / 180);
+function jarakKeSegmen([lat, lng], [a, b], [c, d]) {
+  const y = (lat - a) * 111_320, x = (lng - b) * meterBujur;
+  const dy = (c - a) * 111_320, dx = (d - b) * meterBujur;
+  const panjang2 = dx ** 2 + dy ** 2;
+  const porsi = panjang2 ? Math.max(0, Math.min(1, (x * dx + y * dy) / panjang2)) : 0;
+  return Math.hypot(x - porsi * dx, y - porsi * dy);
+}
+function dekatBatas(titik, toleransi) {
+  return contains(titik, desa.batas) || desa.batas.some((a, i) =>
+    jarakKeSegmen(titik, a, desa.batas[(i + 1) % desa.batas.length]) <= toleransi);
+}
+function cekGeometri(nama, titik, poligon) {
+  assert.ok(new Set(titik.map(String)).size >= (poligon ? 3 : 2), `Geometri tidak lengkap: ${nama}`);
+  assert.ok(titik.every(([lat, lng]) => Number.isFinite(lat) && Math.abs(lat) <= 90 && Number.isFinite(lng) && Math.abs(lng) <= 180), `Koordinat tidak sah: ${nama}`);
+  const jalur = poligon ? [...titik, titik[0]] : titik;
+  for (let i = 1; i < jalur.length; i++) {
+    const [a, b] = jalur[i - 1], [c, d] = jalur[i];
+    const langkah = Math.max(1, Math.ceil(Math.hypot((c - a) * 111_320, (d - b) * meterBujur) / 100));
+    for (let n = 0; n <= langkah; n++) {
+      const p = n / langkah;
+      assert.ok(dekatBatas([a + (c - a) * p, b + (d - b) * p], poligon ? 10 : 500), `Geometri di luar wilayah desa: ${nama}`);
+    }
+  }
+}
+for (const { nama, jalur } of [...desa.jalan, ...desa.perairan]) cekGeometri(nama, jalur, false);
+for (const { nama, luasHa, poligon } of desa.lahan) {
+  assert.ok(Number.isFinite(luasHa) && luasHa > 0, `Luas lahan harus positif: ${nama}`);
+  cekGeometri(nama, poligon, true);
+}
+
+const geo = desaGeoJSON(desa);
+assert.equal(geo.type, 'FeatureCollection');
+for (const [lapisan, tipe, jumlah] of [
+  ['batas', 'Polygon', 1], ['dusun', 'Polygon', desa.dusun.length],
+  ['fasilitas', 'Point', desa.fasilitas.length], ['jalan', 'LineString', desa.jalan.length],
+  ['perairan', 'LineString', desa.perairan.length], ['lahan', 'Polygon', desa.lahan.length],
+]) {
+  const fitur = geo.features.filter((f) => f.properties.lapisan === lapisan);
+  assert.equal(fitur.length, jumlah, `Jumlah fitur ${lapisan}`);
+  assert.ok(fitur.every((f) => f.geometry.type === tipe), `Tipe geometri ${lapisan}`);
+  assert.ok(fitur.every((f) => f.properties.contoh === desa.contoh[lapisan === 'dusun' ? 'poligonDusun' : lapisan]), `Penanda contoh ${lapisan}`);
+}
+for (const f of geo.features.filter((f) => f.geometry.type === 'Polygon')) {
+  const [ring] = f.geometry.coordinates;
+  assert.deepEqual(ring[0], ring.at(-1), 'Poligon GeoJSON harus tertutup');
+}
+const titikAwal = geo.features.find((f) => f.geometry.type === 'Point');
+if (titikAwal) assert.deepEqual(titikAwal.geometry.coordinates, [...desa.fasilitas[0].titik].reverse(), 'GeoJSON memakai [bujur, lintang]');
+const csv = fasilitasCSV([{ nama: '=uji', kategori: 'A, B', dusun: 'C', jam: '"07.00"', titik: [-7, 108] }], true);
+assert.ok(csv.startsWith('\uFEFF"Nama"'), 'BOM UTF-8 untuk Excel');
+assert.match(csv, /"'=uji","A, B","C","""07\.00""","-7","108"/);
+assert.ok(csv.endsWith('"Contoh"\r\n'), 'Penanda contoh di CSV');
 console.log(`Data konsisten: ${desa.penduduk} penduduk, ${desa.dusun.length} dusun, ${desa.fasilitas.length} fasilitas.`);
+console.log(`Geometri dan ekspor valid: ${desa.jalan.length} jalur jalan, ${desa.perairan.length} jalur perairan, ${desa.lahan.length} petak lahan, ${geo.features.length} fitur GeoJSON.`);

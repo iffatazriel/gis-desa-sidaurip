@@ -1,5 +1,6 @@
 ---
 import { DESA_CONFIG as desa } from '../desa.config';
+import { warnaJalan, warnaPerairan, warnaJenisLahan } from '../peta-gaya';
 interface Props {
   mode?: 'peta' | 'sampul';
   warnaKategori?: ReadonlyMap<string, string>;
@@ -20,6 +21,7 @@ const posisi = ([y, x]: number[]) => [
 ];
 const titik = (poligon: number[][]) => poligon.map((pasang) => posisi(pasang).join(',')).join(' ');
 const warna = hero ? ['#285d48', '#2e6650', '#22513d', '#346c52'] : ['#cedf98', '#b4d8ae', '#dbe7aa', '#a8cba9'];
+const warnaLahan = warnaJenisLahan(desa.lahan);
 const adaContoh = desa.contoh.batas || desa.contoh.poligonDusun;
 const judul = hero ? `Sketsa wilayah Desa ${desa.nama}` : `Peta statis Desa ${desa.nama}`;
 ---
@@ -40,6 +42,17 @@ const judul = hero ? `Sketsa wilayah Desa ${desa.nama}` : `Peta statis Desa ${de
       return <text x={x} y={y} text-anchor="middle" class="nama-sketsa">{nama}</text>;
     })}
   </g>
+  {!hero && <>
+    <g data-sketsa-lapisan="lahan" hidden>
+      {desa.lahan.map(({ poligon, jenis }) => <polygon points={titik(poligon)} fill={warnaLahan.get(jenis)} fill-opacity=".65" stroke={warnaLahan.get(jenis)} stroke-width="2"/>)}
+    </g>
+    <g data-sketsa-lapisan="jalan" hidden fill="none" stroke={warnaJalan} stroke-width="3" stroke-dasharray="6 4">
+      {desa.jalan.map(({ jalur }) => <polyline points={titik(jalur)}/>)}
+    </g>
+    <g data-sketsa-lapisan="perairan" hidden fill="none" stroke={warnaPerairan} stroke-width="3">
+      {desa.perairan.map(({ jalur }) => <polyline points={titik(jalur)}/>)}
+    </g>
+  </>}
   <polygon data-sketsa-lapisan="batas" points={titik(desa.batas)} fill="none" stroke={hero ? '#cbde9e' : '#285847'} stroke-width="2.5" stroke-linejoin="round"/>
   {!hero && desa.fasilitas.map(({ titik, kategori }) => {
     const [x, y] = posisi(titik);

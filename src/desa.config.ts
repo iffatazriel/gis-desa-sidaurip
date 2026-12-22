@@ -25,10 +25,28 @@ export const DESA_CONFIG = {
     { nama: 'Gebangsari', penduduk: 1720, rumahTangga: 497, titikLabel: [-7.582, 108.839],
       poligon: [[-7.568, 108.832], [-7.571, 108.851], [-7.584, 108.847], [-7.591, 108.833]] },
   ],
+  jalan: [
+    { nama: 'Jalan penghubung dusun', jenis: 'Jalan desa', jalur: [[-7.555, 108.831], [-7.563, 108.833], [-7.570, 108.834], [-7.577, 108.831], [-7.588, 108.831]] },
+    { nama: 'Jalan lintas desa', jenis: 'Jalan desa', jalur: [[-7.565, 108.822], [-7.565, 108.828], [-7.564, 108.836], [-7.564, 108.846]] },
+    { nama: 'Jalan Gebangsari', jenis: 'Jalan lingkungan', jalur: [[-7.577, 108.831], [-7.578, 108.837], [-7.581, 108.843], [-7.583, 108.846]] },
+  ],
+  perairan: [
+    { nama: 'Kali Gebangsari', jenis: 'Sungai', jalur: [[-7.556, 108.846], [-7.562, 108.844], [-7.568, 108.847], [-7.575, 108.843], [-7.582, 108.840], [-7.586, 108.836]] },
+    { nama: 'Saluran Sidasari', jenis: 'Irigasi', jalur: [[-7.570, 108.820], [-7.576, 108.822], [-7.581, 108.825], [-7.588, 108.825]] },
+  ],
+  lahan: [
+    { nama: 'Petak Kuripan', jenis: 'Kebun', luasHa: 29, poligon: [[-7.559, 108.821], [-7.558, 108.825], [-7.562, 108.829], [-7.566, 108.826], [-7.565, 108.821]] },
+    { nama: 'Petak Sidasari', jenis: 'Sawah', luasHa: 44, poligon: [[-7.574, 108.819], [-7.573, 108.826], [-7.578, 108.829], [-7.581, 108.825], [-7.580, 108.819]] },
+    { nama: 'Petak Sidaurip', jenis: 'Permukiman', luasHa: 31, poligon: [[-7.559, 108.837], [-7.560, 108.844], [-7.565, 108.843], [-7.565, 108.837]] },
+    { nama: 'Petak Gebangsari', jenis: 'Sawah', luasHa: 36, poligon: [[-7.575, 108.838], [-7.575, 108.844], [-7.578, 108.846], [-7.582, 108.841], [-7.580, 108.838]] },
+  ],
   fasilitas: [
-    { nama: 'Balai Desa Sidaurip', kategori: 'Balai desa', dusun: 'Sidaurip', jam: 'Senin–Jumat, 08.00–15.00', titik: [-7.5654, 108.8384] },
-    { nama: 'Masjid Al-Ikhlas', kategori: 'Masjid', dusun: 'Sidaurip', jam: 'Setiap hari, 04.00–21.00', titik: [-7.5643, 108.8445] },
-    { nama: 'SD Negeri 1 Sidaurip', kategori: 'Sekolah', dusun: 'Sidaurip', jam: 'Senin–Sabtu, 07.00–13.00', titik: [-7.5609, 108.8386] },
+    { nama: 'Balai Desa Sidaurip', kategori: 'Balai desa', dusun: 'Sidaurip', jam: 'Senin–Jumat, 08.00–15.00', titik: [-7.5654, 108.8384],
+      kondisi: 'Baik', kepemilikan: 'Aset pemerintah desa', luasBangunanM2: 240, tahun: 2008, pengelola: 'Pemerintah desa' },
+    { nama: 'Masjid Al-Ikhlas', kategori: 'Masjid', dusun: 'Sidaurip', jam: 'Setiap hari, 04.00–21.00', titik: [-7.5643, 108.8445],
+      kondisi: 'Baik', kepemilikan: 'Wakaf', luasBangunanM2: 180, pengelola: 'Pengurus masjid' },
+    { nama: 'SD Negeri 1 Sidaurip', kategori: 'Sekolah', dusun: 'Sidaurip', jam: 'Senin–Sabtu, 07.00–13.00', titik: [-7.5609, 108.8386],
+      kondisi: 'Perlu perawatan ringan', kepemilikan: 'Aset pemerintah daerah', luasBangunanM2: 450, tahun: 1995, pengelola: 'Pengelola sekolah' },
     { nama: 'Posyandu Melati', kategori: 'Posyandu', dusun: 'Sidaurip', jam: 'Selasa kedua, 08.00–11.00', titik: [-7.5650, 108.8486] },
     { nama: 'Puskesmas Pembantu Sidaurip', kategori: 'Puskesmas', dusun: 'Kuripan', jam: 'Senin–Sabtu, 08.00–12.00', titik: [-7.5629, 108.8260] },
     { nama: 'Pasar Kuripan', kategori: 'Pasar', dusun: 'Kuripan', jam: 'Setiap hari, 05.00–11.00', titik: [-7.5650, 108.8225] },
@@ -65,17 +83,24 @@ export const DESA_CONFIG = {
     { kategori: 'UMKM', judul: 'Olahan pangan rumahan', deskripsi: 'Himpun lokasi produsen, jenis produk, dan waktu layanan agar hasil usaha warga lebih mudah ditemukan.' },
     { kategori: 'BUMDes', judul: 'Pemasaran hasil desa', deskripsi: 'Kaji peluang BUMDes untuk menghubungkan produsen dengan pasar dan mendukung distribusi produk lokal.' },
   ],
-  contoh: { batas: true, poligonDusun: true, fasilitas: true, statistik: true, potensi: true },
+  contoh: { batas: true, poligonDusun: true, fasilitas: true, statistik: true, potensi: true, jalan: true, perairan: true, lahan: true },
 } satisfies {
   nama: string; kecamatan: string; kabupaten: string; provinsi: string;
   luasKm2: number; penduduk: number; tahunBerdiri: number; pusat: Koordinat; batas: Koordinat[];
   dusun: { nama: string; penduduk: number; rumahTangga: number; titikLabel: Koordinat; poligon: Koordinat[] }[];
-  fasilitas: { nama: string; kategori: string; dusun: string; jam: string; titik: Koordinat }[];
+  fasilitas: Fasilitas[];
+  jalan: Jalur[]; perairan: Jalur[];
+  lahan: { nama: string; jenis: string; luasHa: number; poligon: Koordinat[] }[];
   statistik: Record<'usia' | 'pekerjaan' | 'pendidikan' | 'jenisKelamin', { label: string; nilai: number }[]>
     & { rumahTangga: { anggota: number; jumlah: number }[] };
   profil: { ringkasan: string; sejarah: string; tetangga: { arah: string; nama: string }[]; sumber: { nama: string; url: string } };
   potensi: { kategori: string; judul: string; deskripsi: string }[];
-  contoh: Record<'batas' | 'poligonDusun' | 'fasilitas' | 'statistik' | 'potensi', boolean>;
+  contoh: Record<'batas' | 'poligonDusun' | 'fasilitas' | 'statistik' | 'potensi' | 'jalan' | 'perairan' | 'lahan', boolean>;
 };
 
-type Koordinat = [number, number];
+export type Koordinat = [number, number];
+type Jalur = { nama: string; jenis: string; jalur: Koordinat[] };
+export type Fasilitas = {
+  nama: string; kategori: string; dusun: string; jam: string; titik: Koordinat;
+  kondisi?: string; kepemilikan?: string; luasBangunanM2?: number; tahun?: number; pengelola?: string; kontak?: string;
+};

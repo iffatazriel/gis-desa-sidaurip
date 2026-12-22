@@ -88,6 +88,16 @@ h1 span { color: #dce9b8; }
 .status-peta button { border: 1px solid var(--garis); border-radius: 5px; background: var(--kapur); padding: 4px 8px; }
 .status-peta button:hover, .status-peta button:active { background: #e7eee1; }
 .tanpa-skrip { position: absolute; left: 10px; bottom: 58px; padding: 5px 9px; background: #fff; border: 1px solid var(--garis); font-size: .8rem; }
+.legenda-peta { position: absolute; z-index: 2; top: 10px; right: 10px; max-width: calc(100% - 66px); background: #fff; border: 1px solid var(--garis); border-radius: 6px; padding: 5px 9px; font-size: .75rem; }
+.legenda-peta summary { font-weight: 750; }
+.legenda-peta summary:hover { color: var(--hijau); }
+.legenda-peta ul { margin: 5px 0 1px; padding: 0; list-style: none; max-height: 165px; overflow: auto; scrollbar-gutter: stable; }
+.legenda-peta li { display: flex; align-items: center; gap: 7px; padding: 1px 0; overflow-wrap: anywhere; }
+.peta-dasar { display: flex; flex-wrap: wrap; gap: 5px 10px; border: 0; border-bottom: 1px solid var(--garis); margin: 0; padding: 10px 17px; min-width: 0; }
+.peta-dasar legend { float: left; margin: 5px 0; padding: 0 13px 0 0; font-size: .82rem; font-weight: 750; }
+.peta-dasar label { display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; border: 1px solid var(--garis); border-radius: 5px; font-size: .78rem; cursor: pointer; }
+.peta-dasar label:hover, .peta-dasar label:has(:checked) { background: #e7eee1; }
+.peta-dasar input { accent-color: var(--hijau); margin: 0; }
 .lapisan { border: 0; margin: 0; padding: 15px 17px 13px; display: flex; flex-wrap: wrap; gap: 5px 16px; min-width: 0; background: white; }
 .lapisan legend { float: left; margin: 3px 0; padding: 0 13px 0 0; font-weight: 750; font-size: .82rem; }
 .lapisan label { display: inline-flex; align-items: center; gap: 5px; font-size: .78rem; min-height: 27px; }
@@ -96,11 +106,15 @@ input[type=checkbox] { accent-color: var(--hijau); inline-size: 16px; block-size
 .simbol { width: 11px; height: 11px; flex: 0 0 auto; border-radius: 3px; }
 .simbol.batas { border: 2px solid #285745; }
 .simbol.dusun { background: #d3dfad; border: 1px solid #6a8c6c; }
+.simbol.jalan { height: 0; border-top: 2px dashed var(--warna-simbol); border-radius: 0; }
+.simbol.perairan { height: 0; border-top: 2px solid var(--warna-simbol); }
+.simbol.lahan { border: 1px solid var(--warna-simbol, #587348); background: var(--warna-simbol, #c3d3a4); }
 .simbol.pin-warna { border-radius: 50% 50% 50% 2px; transform: rotate(-45deg); background: var(--warna-pin); }
 .aksi-kategori, .kategori-peta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; min-width: 0; }
 .aksi-kategori { gap: 5px; }
-.aksi-kategori button { min-height: 27px; padding: 2px 7px; border: 1px solid var(--garis); border-radius: 5px; background: var(--kapur); color: var(--hijau); font-size: .75rem; font-weight: 650; }
-.aksi-kategori button:hover, .aksi-kategori button:active { background: #e7eee1; }
+.aksi-kategori button, .unduh-peta button { min-height: 27px; padding: 2px 7px; border: 1px solid var(--garis); border-radius: 5px; background: var(--kapur); color: var(--hijau); font-size: .75rem; font-weight: 650; }
+.aksi-kategori button:hover, .aksi-kategori button:active, .unduh-peta button:hover, .unduh-peta button:active { background: #e7eee1; }
+.unduh-peta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; padding: 8px 17px; border-top: 1px solid var(--garis); font-size: .82rem; }
 .kategori-peta { column-gap: 13px; }
 .label-dusun-peta span { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-weight: 750; font-size: .79rem; color: #1b412e; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 4px #fff; }
 .pin-fasilitas { display: grid; justify-items: center; cursor: pointer; }

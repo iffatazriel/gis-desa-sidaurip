@@ -20,12 +20,12 @@ const navigasi = [
 const langkah = [
   { judul: 'Isi identitas desa', teks: 'Buka src/desa.config.ts. Ubah nama desa, kecamatan, kabupaten, provinsi, luas, jumlah penduduk, dan tahun berdiri.' },
   { judul: 'Ganti pusat dan batas peta', teks: 'Isi pusat dan batas menggunakan pasangan [lintang, bujur]. Balik urutannya jika menyalin dari GeoJSON.' },
-  { judul: 'Perbarui daftar dusun', teks: 'Untuk setiap dusun, isi nama, jumlah penduduk, jumlah rumah tangga, titik label, dan poligon wilayah.' },
-  { judul: 'Catat fasilitas', teks: 'Isi nama, kategori, dusun, jam layanan, dan koordinat setiap titik. Cocokkan nama dusun dengan daftar dusun.' },
+  { judul: 'Perbarui dusun dan lapisan tematik', teks: 'Isi nama, penduduk, rumah tangga, titik label, dan poligon tiap dusun. Tambahkan jalur jalan dan perairan serta petak penggunaan lahan beserta jenis dan luasnya.' },
+  { judul: 'Catat fasilitas', teks: 'Isi nama, kategori, dusun, jam layanan, dan koordinat. Tambahkan kondisi, kepemilikan, luas, tahun, pengelola, atau kontak jika datanya boleh dipublikasikan.' },
   { judul: 'Cocokkan angka penduduk', teks: 'Perbarui usia, pendidikan, pekerjaan, ukuran rumah tangga, dan jenis kelamin. Pastikan persentase tiap kelompok statistik berjumlah 100.' },
   { judul: 'Lengkapi profil dan potensi', teks: 'Isi sejarah, nama wilayah tetangga, sumber, dan potensi. Ubah penanda contoh hanya untuk data yang sudah diverifikasi, lalu jalankan npm run build.' },
 ];
-const persiapan = ['Batas administrasi (Shapefile atau GeoJSON)', 'Nama dan batas setiap dusun', 'Koordinat fasilitas dan jam layanan', 'Rekap penduduk dan rumah tangga', 'Foto desa dan kredit fotografer', 'Izin publikasi dari pemerintah desa'];
+const persiapan = ['Batas administrasi (Shapefile atau GeoJSON)', 'Nama dan batas setiap dusun', 'GeoJSON jalan, sungai, irigasi, dan penggunaan lahan', 'Koordinat, jam layanan, dan inventaris fasilitas', 'Rekap penduduk dan rumah tangga', 'Foto desa dan kredit fotografer', 'Izin publikasi dari pemerintah desa'];
 ---
 <!doctype html>
 <html lang="id">
