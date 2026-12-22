@@ -23,4 +23,11 @@ Isi garis `jalan` dan `perairan` serta poligon `lahan` dengan luas dalam hektare
 
 ## Arah visual
 
-Atlas lapangan yang tenang: hijau hutan untuk sampul, putih hangat untuk halaman data, dan aksen kuning tanah untuk tindakan utama. Garis kontur pada sketsa hanya motif kartografis, bukan informasi elevasi. Ritme bergantian antara panel peta yang dominan, tabel ringkas, dan panduan berkontras tinggi. Sistem font sans-serif mengutamakan keterbacaan tanpa permintaan font eksternal. Energi 2 / Ritme 3 / Gerak 1; tidak ada animasi dekoratif.
+Atlas lapangan yang tenang: krem sebagai latar halaman, hijau hutan untuk sketsa sampul, dan aksen kuning tanah untuk tombol Buka peta desa. Garis kontur pada sketsa hanya motif kartografis, bukan informasi elevasi. Panel peta, grafik, daftar potensi, dan panduan memakai komposisi yang berbeda. Plus Jakarta Sans dibundel melalui Fontsource tanpa permintaan ke server font eksternal. Energi 2 / Ritme 2 / Gerak 1; tidak ada animasi dekoratif.
+
+## Ubah tampilan peta
+
+- `src/components/PetaDesa.astro`: atur ulang wadah Leaflet, toolbar, legenda, dan direktori. Untuk peta hampir satu layar, pindahkan direktori dan filter ke panel samping; pada layar kecil, gunakan panel yang bisa dibuka-tutup. Taruh kontrol yang sering dipakai di atas kanvas tanpa menutupi atribusi. Panggil `invalidateSize()` pada peta setelah panel mengubah ukuran kanvas.
+- `src/styles/global.css`: ubah tata letak `.atlas`, tinggi `.kanvas-peta`, posisi `.legenda-peta`, dan aturan layar kecil. `src/pages/index.astro` menentukan letak bagian peta di halaman. `src/components/SketsaPeta.astro` mengatur sketsa yang tampil saat peta gagal dimuat.
+- Untuk mengganti **data**, bukan tampilan, minta batas desa dan dusun terverifikasi dari kantor desa atau sumber geospasial resmi (misalnya BIG). Siapkan GeoJSON WGS 84 untuk batas (`batas`), dusun (`dusun[].poligon`, plus nama, penduduk, rumah tangga, dan titik label), jalan dan perairan (`jalan[].jalur`, `perairan[].jalur`), serta penggunaan lahan (`lahan[].poligon`, plus jenis dan luas hektare). OSM bisa membantu melengkapi jalan atau sungai jika dicek silang dan dicantumkan atribusinya. Balik pasangan koordinat GeoJSON menjadi `[lintang, bujur]` sebelum dimasukkan ke `DESA_CONFIG`.
+- Siapkan inventaris fasilitas (CSV atau Excel) dengan kolom nama, kategori, dusun, jam layanan, lintang, dan bujur untuk `fasilitas`. Opsional: kondisi, status kepemilikan, luas bangunan (m²), tahun, pengelola, dan kontak yang boleh dipublikasikan.

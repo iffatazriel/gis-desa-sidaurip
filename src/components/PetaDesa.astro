@@ -21,7 +21,7 @@ const dasar = [{ id: 'jalan', nama: 'Jalan' }, { id: 'satelit', nama: 'Satelit' 
 <section id="peta" class="bingkai bagian" aria-labelledby="judul-peta">
   <div class="kepala-bagian">
     <div><p class="penanda">01 / Peta wilayah</p><h2 id="judul-peta">Jelajahi peta desa</h2></div>
-    <p>Centang kategori di bawah peta untuk menyaring titik dan direktori fasilitas.</p>
+    <p>Buka <strong>Lapisan peta dan fasilitas</strong> untuk menyaring titik di peta dan hasil di direktori.</p>
   </div>
   <div class="atlas">
     <div class="kolom-peta">
@@ -54,18 +54,24 @@ const dasar = [{ id: 'jalan', nama: 'Jalan' }, { id: 'satelit', nama: 'Satelit' 
           <label><input type="radio" name="peta-dasar" value={id} checked={id === 'jalan'} disabled /><span>{nama}</span></label>
         ))}
       </fieldset>
-      <fieldset class="lapisan">
-        <legend>Lapisan peta</legend>
-        {lapisan.map(({ id, nama, contoh, aktif, warna }) => (
-          <label><input type="checkbox" data-lapisan={id} checked={aktif} disabled /><span class:list={['simbol', id]} style={warna && `--warna-simbol: ${warna}`} aria-hidden="true"></span><span>{nama}{contoh && <small> · contoh</small>}</span></label>
-        ))}
-        {kategori.length > 0 && <>
-          <label><input type="checkbox" id="semua-titik" checked disabled /><strong>Titik fasilitas</strong>{desa.contoh.fasilitas && <small>· contoh</small>}</label>
+      <details class="lapisan">
+        <summary>Lapisan peta dan fasilitas</summary>
+        <fieldset>
+          <legend>Wilayah</legend>
+          <div class="pilihan-lapisan">
+            {lapisan.map(({ id, nama, contoh, aktif, warna }) => (
+              <label><input type="checkbox" data-lapisan={id} checked={aktif} disabled /><span class:list={['simbol', id]} style={warna && `--warna-simbol: ${warna}`} aria-hidden="true"></span><span>{nama}{contoh && <small> · contoh</small>}</span></label>
+            ))}
+          </div>
+        </fieldset>
+        {kategori.length > 0 && <fieldset>
+          <legend>Fasilitas</legend>
           <div class="aksi-kategori" role="group" aria-label="Pilihan cepat kategori fasilitas">
+            <label><input type="checkbox" id="semua-titik" checked disabled /><strong>Titik fasilitas</strong>{desa.contoh.fasilitas && <small>· contoh</small>}</label>
             <button type="button" id="pilih-kategori" aria-label="Pilih semua kategori fasilitas" disabled>Semua</button>
             <button type="button" id="kosongkan-kategori" aria-label="Kosongkan pilihan kategori fasilitas" disabled>Kosongkan</button>
           </div>
-          <div class="kategori-peta" role="group" aria-label="Kategori fasilitas">
+          <div class="pilihan-lapisan" role="group" aria-label="Kategori fasilitas">
             {kategori.map(({ nama, jumlah, warna }) => (
               <label>
                 <input type="checkbox" data-kategori={nama} data-warna={warna} checked disabled />
@@ -74,8 +80,8 @@ const dasar = [{ id: 'jalan', nama: 'Jalan' }, { id: 'satelit', nama: 'Satelit' 
               </label>
             ))}
           </div>
-        </>}
-      </fieldset>
+        </fieldset>}
+      </details>
       <div class="unduh-peta" role="group" aria-label="Unduh data desa">
         <strong>Unduh data</strong>
         <button type="button" id="unduh-fasilitas" disabled>Fasilitas (CSV)</button>

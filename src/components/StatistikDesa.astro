@@ -3,28 +3,28 @@ import { DESA_CONFIG as desa } from '../desa.config';
 const angka = new Intl.NumberFormat('id-ID');
 const { usia, pekerjaan, pendidikan, rumahTangga, jenisKelamin } = desa.statistik;
 const grafik = [
-  { judul: 'Penduduk per dusun', satuan: 'jiwa', jenis: 'bar', data: desa.dusun.map(d => ({ label: d.nama, nilai: d.penduduk })) },
-  { judul: 'Kelompok usia', satuan: 'jiwa', jenis: 'bar', data: usia },
-  { judul: 'Pekerjaan', satuan: '%', jenis: 'bar', data: pekerjaan },
-  { judul: 'Pendidikan', satuan: '%', jenis: 'bar', data: pendidikan },
-  { judul: 'Rumah tangga', satuan: 'jiwa', jenis: 'bar', data: rumahTangga.map(({ anggota, jumlah }) => ({ label: `${anggota} orang (${angka.format(jumlah)} rumah tangga)`, pendek: `${anggota} orang`, nilai: anggota * jumlah })) },
-  { judul: 'Jenis kelamin', satuan: 'jiwa', jenis: 'doughnut', data: jenisKelamin },
+  { judul: 'Berapa penduduk tiap dusun?', satuan: 'jiwa', jenis: 'bar', data: desa.dusun.map(d => ({ label: d.nama, nilai: d.penduduk })) },
+  { judul: 'Bagaimana sebaran usia penduduk?', satuan: 'jiwa', jenis: 'bar', data: usia },
+  { judul: 'Apa pekerjaan warga?', satuan: '%', jenis: 'bar', data: pekerjaan },
+  { judul: 'Apa tingkat pendidikan warga?', satuan: '%', jenis: 'bar', data: pendidikan },
+  { judul: 'Berapa warga menurut ukuran rumah tangga?', satuan: 'jiwa', jenis: 'bar', data: rumahTangga.map(({ anggota, jumlah }) => ({ label: `${anggota} orang (${angka.format(jumlah)} rumah tangga)`, pendek: `${anggota} orang`, nilai: anggota * jumlah })) },
+  { judul: 'Bagaimana komposisi jenis kelamin?', satuan: 'jiwa', jenis: 'doughnut', data: jenisKelamin },
 ];
 ---
 <section id="statistik" class="bagian statistik" aria-labelledby="judul-statistik">
   <div class="bingkai">
     <div class="kepala-bagian">
-      <div><p class="penanda">03 / Statistik desa</p><h2 id="judul-statistik">Penduduk dalam angka</h2></div>
+      <div><p class="penanda">03 / Statistik desa</p><h2 id="judul-statistik">Penduduk {desa.nama}</h2></div>
       <p>{desa.contoh.statistik ? 'Rincian di bawah memakai data contoh, bukan rekap resmi desa.' : 'Rincian jumlah penduduk dan persentase menurut kelompok.'}</p>
     </div>
     <div class="kisi-statistik">
       {grafik.map(({ judul, satuan, data, jenis }) => (
         <article class="kartu-statistik">
           <div class="judul-grafik"><h3>{judul}</h3>{desa.contoh.statistik && <span class="contoh">Contoh</span>}</div>
-          <p class="satuan-grafik">{judul === 'Rumah tangga' ? 'Jumlah jiwa menurut ukuran rumah tangga' : `Satuan: ${satuan === '%' ? 'persen' : satuan}`}</p>
+          <p class="satuan-grafik">Satuan: {satuan === '%' ? 'persen' : satuan}</p>
           <div class="wadah-grafik"><canvas aria-hidden="true" data-grafik={JSON.stringify({ satuan, data, jenis })}></canvas></div>
           <details class="data-grafik">
-            <summary>Lihat data {judul.toLocaleLowerCase('id-ID')}</summary>
+            <summary>Lihat tabel data</summary>
             <table>
               <thead><tr><th scope="col">Kelompok</th><th scope="col">Jumlah</th></tr></thead>
               <tbody>{data.map(({ label, nilai }) => <tr><th scope="row">{label}</th><td>{angka.format(nilai)}{satuan === '%' ? '%' : ` ${satuan}`}</td></tr>)}</tbody>

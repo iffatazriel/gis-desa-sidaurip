@@ -4,6 +4,7 @@ import configMentah from '../desa.config.ts?raw';
 import SketsaPeta from '../components/SketsaPeta.astro';
 import PetaDesa from '../components/PetaDesa.astro';
 import StatistikDesa from '../components/StatistikDesa.astro';
+import '@fontsource-variable/plus-jakarta-sans/wght.css';
 import '../styles/global.css';
 
 const angka = new Intl.NumberFormat('id-ID');
@@ -57,11 +58,10 @@ const persiapan = ['Batas administrasi (Shapefile atau GeoJSON)', 'Nama dan bata
       <div class="sampul">
         <div class="bingkai isi-sampul">
           <div class="intro">
-            <p class="penanda"><span class="titik-aksen"></span> Sistem informasi geografis desa</p>
-            <h1>Desa <span>{desa.nama}</span></h1>
             <p class="lokasi">Kecamatan {desa.kecamatan}, Kabupaten {desa.kabupaten}</p>
-            <p class="deskripsi-sampul">Peta wilayah, direktori fasilitas, dan data kependudukan dalam satu atlas desa.</p>
-            <a class="tombol-utama" href="#peta">Buka peta desa <span aria-hidden="true">↘</span></a>
+            <h1>Desa {desa.nama}</h1>
+            <p class="deskripsi-sampul">Jelajahi batas dusun, temukan fasilitas, dan lihat data penduduk {desa.nama}.</p>
+            <a class="tombol-utama" href="#peta">Buka peta desa <span aria-hidden="true">↓</span></a>
           </div>
           <figure class="gambar-sampul">
             <SketsaPeta mode="sampul" />
@@ -108,13 +108,12 @@ const persiapan = ['Batas administrasi (Shapefile atau GeoJSON)', 'Nama dan bata
       <StatistikDesa />
       <section id="potensi" class="bingkai bagian" aria-labelledby="judul-potensi">
         <div class="kepala-bagian">
-          <div><p class="penanda">04 / Potensi desa</p><h2 id="judul-potensi">Peluang dari desa</h2></div>
+          <div><p class="penanda">04 / Potensi desa</p><h2 id="judul-potensi">Peluang desa</h2></div>
           <p>{desa.contoh.potensi ? 'Contoh ide untuk memulai pendataan potensi bersama warga.' : 'Potensi lokal dan peluang pengembangan desa.'}</p>
         </div>
         <div class="kisi-potensi">
-          {desa.potensi.map(({ kategori, judul, deskripsi }, i) => <article class="kartu-potensi">
-            <span class="indeks-potensi" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-            <p class="kategori-potensi">{kategori}{desa.contoh.potensi && ' · Contoh'}</p><h3>{judul}</h3><p>{deskripsi}</p>
+          {desa.potensi.map(({ kategori, judul, deskripsi }) => <article class="kartu-potensi">
+            <p class="kategori-potensi">{kategori}</p><h3>{judul}</h3><p>{deskripsi}</p>
           </article>)}
         </div>
       </section>
@@ -131,7 +130,7 @@ const persiapan = ['Batas administrasi (Shapefile atau GeoJSON)', 'Nama dan bata
             <aside class="persiapan">
               <h3>Checklist data dari kantor desa</h3>
               <ul>{persiapan.map(data => <li><label><input type="checkbox" /> <span>{data}</span></label></li>)}</ul>
-              <button class="tombol-utama" type="button" id="salin-config">Salin Blok DESA_CONFIG</button>
+              <button type="button" id="salin-config">Salin Blok DESA_CONFIG</button>
               <p id="status-salin" role="status"></p>
               <textarea id="config-mentah" aria-label="Isi DESA_CONFIG" readonly hidden>{configMentah}</textarea>
             </aside>
