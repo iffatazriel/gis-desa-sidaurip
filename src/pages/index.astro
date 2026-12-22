@@ -1,0 +1,173 @@
+---
+import { DESA_CONFIG as desa } from '../desa.config';
+import configMentah from '../desa.config.ts?raw';
+import SketsaPeta from '../components/SketsaPeta.astro';
+import PetaDesa from '../components/PetaDesa.astro';
+import StatistikDesa from '../components/StatistikDesa.astro';
+import '../styles/global.css';
+
+const angka = new Intl.NumberFormat('id-ID');
+const intisari = [
+  { nilai: angka.format(desa.luasKm2), unit: 'km²', label: 'Luas wilayah' },
+  { nilai: angka.format(desa.penduduk), unit: 'jiwa', label: 'Jumlah penduduk' },
+  { nilai: desa.dusun.length, unit: '', label: 'Dusun' },
+  { nilai: desa.tahunBerdiri, unit: '', label: 'Tahun berdiri' },
+];
+const navigasi = [
+  { id: 'peta', label: 'Peta' }, { id: 'profil', label: 'Profil' }, { id: 'statistik', label: 'Statistik' },
+  { id: 'potensi', label: 'Potensi' }, { id: 'panduan', label: 'Panduan KKN' },
+];
+const langkah = [
+  { judul: 'Isi identitas desa', teks: 'Buka src/desa.config.ts. Ubah nama desa, kecamatan, kabupaten, provinsi, luas, jumlah penduduk, dan tahun berdiri.' },
+  { judul: 'Ganti pusat dan batas peta', teks: 'Isi pusat dan batas menggunakan pasangan [lintang, bujur]. Balik urutannya jika menyalin dari GeoJSON.' },
+  { judul: 'Perbarui daftar dusun', teks: 'Untuk setiap dusun, isi nama, jumlah penduduk, jumlah rumah tangga, titik label, dan poligon wilayah.' },
+  { judul: 'Catat fasilitas', teks: 'Isi nama, kategori, dusun, jam layanan, dan koordinat setiap titik. Cocokkan nama dusun dengan daftar dusun.' },
+  { judul: 'Cocokkan angka penduduk', teks: 'Perbarui usia, pendidikan, pekerjaan, ukuran rumah tangga, dan jenis kelamin. Pastikan persentase tiap kelompok statistik berjumlah 100.' },
+  { judul: 'Lengkapi profil dan potensi', teks: 'Isi sejarah, nama wilayah tetangga, sumber, dan potensi. Ubah penanda contoh hanya untuk data yang sudah diverifikasi, lalu jalankan npm run build.' },
+];
+const persiapan = ['Batas administrasi (Shapefile atau GeoJSON)', 'Nama dan batas setiap dusun', 'Koordinat fasilitas dan jam layanan', 'Rekap penduduk dan rumah tangga', 'Foto desa dan kredit fotografer', 'Izin publikasi dari pemerintah desa'];
+---
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={desa.profil.ringkasan} />
+    <meta name="theme-color" content="#143d30" />
+    <title>Atlas Desa {desa.nama} | Peta dan Profil Desa</title>
+  </head>
+  <body>
+    <a class="lewati" href="#isi">Ke konten utama</a>
+    <header class="tajuk" id="awal">
+      <div class="bingkai bilah">
+        <a class="merek" href="#awal" aria-label={`Atlas Desa ${desa.nama}, kembali ke atas`}>
+          <svg aria-hidden="true" width="38" height="38" viewBox="0 0 38 38">
+            <rect width="38" height="38" rx="8" fill="#285745"/>
+            <path d="m8 25 6-11 7 3 9-6m-22 20 8-11 7 3 7-5m-15-8 5 2 8-5" fill="none" stroke="#d9e7ad" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span><strong>Atlas Desa</strong><small>{desa.nama} · {desa.kabupaten}</small></span>
+        </a>
+        <button id="menu" aria-controls="navigasi" aria-expanded="false" type="button" hidden>Menu <span aria-hidden="true">☰</span></button>
+        <nav id="navigasi" aria-label="Navigasi utama">
+          {navigasi.map(({ id, label }) => <a href={`#${id}`}>{label}</a>)}
+        </nav>
+      </div>
+    </header>
+    <main id="isi">
+      <div class="sampul">
+        <div class="bingkai isi-sampul">
+          <div class="intro">
+            <p class="penanda"><span class="titik-aksen"></span> Sistem informasi geografis desa</p>
+            <h1>Desa <span>{desa.nama}</span></h1>
+            <p class="lokasi">Kecamatan {desa.kecamatan}, Kabupaten {desa.kabupaten}</p>
+            <p class="deskripsi-sampul">Peta wilayah, direktori fasilitas, dan data kependudukan dalam satu atlas desa.</p>
+            <a class="tombol-utama" href="#peta">Buka peta desa <span aria-hidden="true">↘</span></a>
+          </div>
+          <figure class="gambar-sampul">
+            <SketsaPeta mode="sampul" />
+            <figcaption><span>{desa.contoh.batas || desa.contoh.poligonDusun ? 'Sketsa wilayah contoh' : 'Sketsa wilayah desa'}</span><span>{desa.pusat.map(n => n.toFixed(5)).join(' / ')}</span></figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="pita-fakta">
+        <dl class="bingkai fakta">
+          {intisari.map(({ label, nilai, unit }) => <div><dt>{label}</dt><dd>{nilai}{unit && <small> {unit}</small>}</dd></div>)}
+        </dl>
+      </div>
+      <PetaDesa />
+      <section id="profil" class="bagian profil" aria-labelledby="judul-profil">
+        <div class="bingkai">
+          <div class="kepala-bagian">
+            <div><p class="penanda">02 / Profil desa</p><h2 id="judul-profil">Mengenal {desa.nama}</h2></div>
+            <p>{desa.profil.ringkasan}</p>
+          </div>
+          <div class="kisi-profil">
+            <div class="sejarah">
+              <span class="tahun">{desa.tahunBerdiri}</span>
+              <h3>Sejarah singkat</h3>
+              <p>{desa.profil.sejarah}</p>
+              <a href={desa.profil.sumber.url} rel="noopener noreferrer">Sumber profil: {desa.profil.sumber.nama} <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="identitas">
+              <h3>Identitas desa</h3>
+              <dl>
+                <div><dt>Desa</dt><dd>{desa.nama}</dd></div>
+                <div><dt>Kecamatan</dt><dd>{desa.kecamatan}</dd></div>
+                <div><dt>Kabupaten</dt><dd>{desa.kabupaten}</dd></div>
+                <div><dt>Provinsi</dt><dd>{desa.provinsi}</dd></div>
+                <div><dt>Dusun</dt><dd>{desa.dusun.map(d => d.nama).join(', ')}</dd></div>
+              </dl>
+            </div>
+          </div>
+          <div class="tetangga">
+            <h3>Batas administratif</h3>
+            <dl>{desa.profil.tetangga.map(({ arah, nama }) => <div><dt>{arah}</dt><dd>{nama}</dd></div>)}</dl>
+          </div>
+        </div>
+      </section>
+      <StatistikDesa />
+      <section id="potensi" class="bingkai bagian" aria-labelledby="judul-potensi">
+        <div class="kepala-bagian">
+          <div><p class="penanda">04 / Potensi desa</p><h2 id="judul-potensi">Peluang dari desa</h2></div>
+          <p>{desa.contoh.potensi ? 'Contoh ide untuk memulai pendataan potensi bersama warga.' : 'Potensi lokal dan peluang pengembangan desa.'}</p>
+        </div>
+        <div class="kisi-potensi">
+          {desa.potensi.map(({ kategori, judul, deskripsi }, i) => <article class="kartu-potensi">
+            <span class="indeks-potensi" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <p class="kategori-potensi">{kategori}{desa.contoh.potensi && ' · Contoh'}</p><h3>{judul}</h3><p>{deskripsi}</p>
+          </article>)}
+        </div>
+      </section>
+      <section id="panduan" class="bagian panduan" aria-labelledby="judul-panduan">
+        <div class="bingkai">
+          <div class="kepala-bagian">
+            <div><p class="penanda">05 / Panduan KKN</p><h2 id="judul-panduan">Pakai atlas untuk desa lain</h2></div>
+            <p>Semua data desa ada di <code>DESA_CONFIG</code>. Tidak perlu mengubah halaman atau kode peta.</p>
+          </div>
+          <div class="kisi-panduan">
+            <ol class="langkah">
+              {langkah.map(({ judul, teks }) => <li><div><h3>{judul}</h3><p>{teks}</p></div></li>)}
+            </ol>
+            <aside class="persiapan">
+              <h3>Checklist data dari kantor desa</h3>
+              <ul>{persiapan.map(data => <li><label><input type="checkbox" /> <span>{data}</span></label></li>)}</ul>
+              <button class="tombol-utama" type="button" id="salin-config">Salin Blok DESA_CONFIG</button>
+              <p id="status-salin" role="status"></p>
+              <textarea id="config-mentah" aria-label="Isi DESA_CONFIG" readonly hidden>{configMentah}</textarea>
+            </aside>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer><div class="bingkai kaki"><div><strong>Atlas Desa {desa.nama}</strong><span>Kecamatan {desa.kecamatan} · Kabupaten {desa.kabupaten}</span></div><a href="#awal">Kembali ke atas ↑</a></div></footer>
+  </body>
+</html>
+
+<script>
+  const menu = document.querySelector<HTMLButtonElement>('#menu')!;
+  const nav = document.querySelector('#navigasi')!;
+  const aturMenu = (buka: boolean) => menu.setAttribute('aria-expanded', String(buka));
+  menu.hidden = false;
+  nav.classList.add('nav-siap');
+  menu.addEventListener('click', () => aturMenu(menu.getAttribute('aria-expanded') !== 'true'));
+  nav.querySelectorAll('a').forEach((tautan) => tautan.addEventListener('click', () => aturMenu(false)));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') { aturMenu(false); menu.focus(); }
+  });
+
+  const salin = document.querySelector<HTMLButtonElement>('#salin-config')!;
+  const sumber = document.querySelector<HTMLTextAreaElement>('#config-mentah')!;
+  const status = document.querySelector('#status-salin')!;
+  salin.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(sumber.value);
+      status.textContent = 'Blok DESA_CONFIG berhasil disalin.';
+      sumber.hidden = true;
+    } catch {
+      sumber.hidden = false;
+      sumber.focus();
+      sumber.select();
+      status.textContent = 'Penyalinan otomatis tidak tersedia. Salin teks yang sudah dipilih.';
+    }
+  });
+</script>

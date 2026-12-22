@@ -1,0 +1,46 @@
+---
+import { DESA_CONFIG as desa } from '../desa.config';
+const { mode = 'peta' } = Astro.props;
+const hero = mode === 'sampul';
+const lebar = hero ? 510 : 640;
+const tinggi = hero ? 370 : 470;
+const lat = desa.batas.map(([y]) => y);
+const lng = desa.batas.map(([, x]) => x);
+const minY = Math.min(...lat), maxY = Math.max(...lat);
+const minX = Math.min(...lng), maxX = Math.max(...lng);
+const cos = Math.cos(desa.pusat[0] * Math.PI / 180);
+const skala = Math.min((lebar - 138) / ((maxX - minX) * cos), (tinggi - 90) / (maxY - minY));
+const posisi = ([y, x]: number[]) => [
+  lebar / 2 + (x - (minX + maxX) / 2) * skala * cos,
+  tinggi / 2 - (y - (minY + maxY) / 2) * skala,
+];
+const titik = (poligon: number[][]) => poligon.map((pasang) => posisi(pasang).join(',')).join(' ');
+const warna = hero ? ['#285d48', '#2e6650', '#22513d', '#346c52'] : ['#cedf98', '#b4d8ae', '#dbe7aa', '#a8cba9'];
+const adaContoh = desa.contoh.batas || desa.contoh.poligonDusun;
+const judul = hero ? `Sketsa wilayah Desa ${desa.nama}` : `Peta statis Desa ${desa.nama}`;
+---
+<svg class:list={['sketsa', hero && 'sketsa-sampul']} viewBox={`0 0 ${lebar} ${tinggi}`} width={lebar} height={tinggi} role="img" aria-label={`${judul}${adaContoh ? ', geometri contoh' : ''}`}>
+  {!hero && <rect width={lebar} height={tinggi} fill="#e9eee1"/>}
+  <g class="garis-tanah" fill="none" stroke-width="1" aria-hidden="true">
+    {Array.from({ length: 10 }, (_, i) => (
+      <path d={`M-65,${255 + i * 13} C${lebar * .22},${70 + i * 16} ${lebar * .37},${468 + i * 9} ${lebar * .67},${245 + i * 15} S${lebar * .81},${87 + i * 15} ${lebar + 20},${55 + i * 14}`}/>
+    ))}
+    {Array.from({ length: 6 }, (_, i) => (
+      <path d={`M-70,${65 + i * 15} Q${lebar * .29},${-50 + i * 16} ${lebar * .57},${36 + i * 15} T${lebar + 50},${12 + i * 15}`}/>
+    ))}
+  </g>
+  {desa.dusun.map((dusun, i) => <polygon points={titik(dusun.poligon)} fill={warna[i % warna.length]} stroke={hero ? '#9fc595' : '#72936f'} stroke-width="1"/>)}
+  <polygon points={titik(desa.batas)} fill="none" stroke={hero ? '#cbde9e' : '#285847'} stroke-width="2.5" stroke-linejoin="round"/>
+  {desa.dusun.map(({ nama, titikLabel }) => {
+    const [x, y] = posisi(titikLabel);
+    return <text x={x} y={y} text-anchor="middle" class="nama-sketsa">{nama}</text>;
+  })}
+  {!hero && desa.fasilitas.map(({ titik }) => {
+    const [x, y] = posisi(titik);
+    return <circle cx={x} cy={y} r="4.5" fill="#956123" stroke="#fffaf0" stroke-width="1.8"/>;
+  })}
+  <g transform={`translate(${lebar - 40} 34)`} class="arah-sketsa" aria-hidden="true">
+    <text text-anchor="middle" y="0">U</text>
+    <path d="M0 8 7 27 0 23 -7 27Z" fill="currentColor"/>
+  </g>
+</svg>

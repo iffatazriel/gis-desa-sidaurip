@@ -1,0 +1,67 @@
+---
+import { DESA_CONFIG as desa } from '../desa.config';
+const angka = new Intl.NumberFormat('id-ID');
+const { usia, pekerjaan, pendidikan, rumahTangga, jenisKelamin } = desa.statistik;
+const grafik = [
+  { judul: 'Penduduk per dusun', satuan: 'jiwa', jenis: 'bar', data: desa.dusun.map(d => ({ label: d.nama, nilai: d.penduduk })) },
+  { judul: 'Kelompok usia', satuan: 'jiwa', jenis: 'bar', data: usia },
+  { judul: 'Pekerjaan', satuan: '%', jenis: 'bar', data: pekerjaan },
+  { judul: 'Pendidikan', satuan: '%', jenis: 'bar', data: pendidikan },
+  { judul: 'Rumah tangga', satuan: 'jiwa', jenis: 'bar', data: rumahTangga.map(({ anggota, jumlah }) => ({ label: `${anggota} orang (${angka.format(jumlah)} rumah tangga)`, pendek: `${anggota} orang`, nilai: anggota * jumlah })) },
+  { judul: 'Jenis kelamin', satuan: 'jiwa', jenis: 'doughnut', data: jenisKelamin },
+];
+---
+<section id="statistik" class="bagian statistik" aria-labelledby="judul-statistik">
+  <div class="bingkai">
+    <div class="kepala-bagian">
+      <div><p class="penanda">03 / Statistik desa</p><h2 id="judul-statistik">Penduduk dalam angka</h2></div>
+      <p>{desa.contoh.statistik ? 'Rincian di bawah memakai data contoh, bukan rekap resmi desa.' : 'Rincian jumlah penduduk dan persentase menurut kelompok.'}</p>
+    </div>
+    <div class="kisi-statistik">
+      {grafik.map(({ judul, satuan, data, jenis }) => (
+        <article class="kartu-statistik">
+          <div class="judul-grafik"><h3>{judul}</h3>{desa.contoh.statistik && <span class="contoh">Contoh</span>}</div>
+          <p class="satuan-grafik">{judul === 'Rumah tangga' ? 'Jumlah jiwa menurut ukuran rumah tangga' : `Satuan: ${satuan === '%' ? 'persen' : satuan}`}</p>
+          <div class="wadah-grafik"><canvas aria-hidden="true" data-grafik={JSON.stringify({ satuan, data, jenis })}></canvas></div>
+          <details class="data-grafik">
+            <summary>Lihat data {judul.toLocaleLowerCase('id-ID')}</summary>
+            <table>
+              <thead><tr><th scope="col">Kelompok</th><th scope="col">Jumlah</th></tr></thead>
+              <tbody>{data.map(({ label, nilai }) => <tr><th scope="row">{label}</th><td>{angka.format(nilai)}{satuan === '%' ? '%' : ` ${satuan}`}</td></tr>)}</tbody>
+            </table>
+          </details>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  import { Chart, BarController, BarElement, DoughnutController, ArcElement, CategoryScale, LinearScale, Legend, Tooltip } from 'chart.js';
+  Chart.register(BarController, BarElement, DoughnutController, ArcElement, CategoryScale, LinearScale, Legend, Tooltip);
+  Chart.defaults.font.family = 'system-ui, sans-serif';
+  Chart.defaults.color = '#445b4d';
+  const angka = new Intl.NumberFormat('id-ID');
+  document.querySelectorAll<HTMLCanvasElement>('canvas[data-grafik]').forEach((canvas) => {
+    const { satuan, data, jenis } = JSON.parse(canvas.dataset.grafik!);
+    const rows = data as { label: string; pendek?: string; nilai: number }[];
+    new Chart(canvas, {
+      type: jenis,
+      data: {
+        labels: rows.map(({ label, pendek }) => pendek ?? label),
+        datasets: [{ data: rows.map(({ nilai }) => nilai), backgroundColor: jenis === 'doughnut' ? ['#296449', '#d2a459'] : '#377453', borderRadius: jenis === 'bar' ? 3 : 0 }],
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, animation: false, indexAxis: 'y',
+        scales: jenis === 'bar' ? {
+          x: { beginAtZero: true, suggestedMax: satuan === '%' ? 100 : undefined, grid: { color: '#e4eae2' }, ticks: { maxTicksLimit: 5 } },
+          y: { grid: { display: false }, ticks: { autoSkip: false } },
+        } : undefined,
+        plugins: {
+          legend: { display: jenis === 'doughnut', position: 'bottom' },
+          tooltip: { callbacks: { label: ({ dataIndex }) => `${angka.format(rows[dataIndex].nilai)}${satuan === '%' ? '%' : ` ${satuan}`}` } },
+        },
+      },
+    });
+  });
+</script>
