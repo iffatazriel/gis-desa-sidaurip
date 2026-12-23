@@ -1027,10 +1027,16 @@ const modeTampilan = [
         });
       }
 
+      const tandaiPetaSiap = () => {
+        (window as { __gisPetaSiap?: boolean }).__gisPetaSiap = true;
+        window.dispatchEvent(new CustomEvent('gis:peta-siap'));
+      };
+
       const tampilkanGagal = () => {
         window.clearTimeout(batasMuat);
         status.textContent = 'Peta interaktif 3D/WebGL tidak tersedia di perangkat ini. Sketsa tetap dapat dilihat.';
         coba.hidden = false;
+        tandaiPetaSiap();
       };
 
       const tampilkanPeta = () => {
@@ -1052,6 +1058,7 @@ const modeTampilan = [
         modeInput.forEach((input) => { input.disabled = false; });
         resetTampilan.disabled = false;
         tombolFokusDusun.forEach((tombol) => { tombol.disabled = false; });
+        tandaiPetaSiap();
       };
 
       batasMuat = window.setTimeout(() => {
@@ -1076,6 +1083,8 @@ const modeTampilan = [
       console.error('Gagal memuat MapLibre:', err);
       status.textContent = 'Peta interaktif 3D/WebGL tidak tersedia di perangkat ini. Sketsa tetap dapat dilihat.';
       coba.hidden = false;
+      (window as { __gisPetaSiap?: boolean }).__gisPetaSiap = true;
+      window.dispatchEvent(new CustomEvent('gis:peta-siap'));
     }
   }
 

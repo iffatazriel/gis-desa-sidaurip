@@ -1307,11 +1307,90 @@ dialog::backdrop { background: rgba(17, 36, 27, 0.52); }
   .mode-peta-apung label { padding: 0 8px; font-size: 0.76rem; }
 }
 
+/* Initial loading screen overlay */
+.layar-muat {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--ground);
+  opacity: 1;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+.layar-muat.selesai {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.kartu-muat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 340px;
+  width: 100%;
+}
+.logo-muat {
+  display: block;
+  object-fit: contain;
+  margin-bottom: 14px;
+}
+.judul-muat {
+  font-size: 1.15rem;
+  font-weight: 750;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.subjudul-muat {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.rel-muat {
+  width: min(220px, 72vw);
+  height: 3px;
+  margin: 18px 0 10px;
+  border-radius: 3px;
+  background: var(--border);
+  overflow: hidden;
+  position: relative;
+}
+.isi-muat {
+  display: block;
+  height: 100%;
+  width: 42%;
+  background: var(--primary);
+  border-radius: 3px;
+  animation: geser-muat 1.1s ease-in-out infinite;
+}
+.layar-muat.penuh .isi-muat {
+  animation: none;
+  width: 100%;
+  transform: none;
+  transition: width 0.14s ease;
+}
+@keyframes geser-muat {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(260%); }
+}
+.status-muat {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pembungkus-panel,
   .panel-kiri,
   .pegangan-panel svg,
-  .pin-fasilitas span {
+  .pin-fasilitas span,
+  .layar-muat {
     transition: none;
+  }
+  .isi-muat {
+    animation: none;
+    width: 65%;
   }
 }

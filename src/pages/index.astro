@@ -18,8 +18,28 @@ const tahunTampil = desa.tahunBerdiri === 1111 ? 'Belum terverifikasi' : String(
     <meta name="theme-color" content="#1b4938" />
     <link rel="icon" type="image/jpeg" href="/logo-brebes.jpg" />
     <title>{judulHalaman}</title>
+    <noscript><style>#layar-muat{display:none!important}</style></noscript>
   </head>
   <body class="aplikasi-gis">
+    <div id="layar-muat" class="layar-muat" role="status" aria-live="polite" aria-label={`Memuat Web GIS Desa ${desa.nama}`}>
+      <div class="kartu-muat">
+        <img
+          src="/logo-brebes.jpg"
+          alt={`Lambang Kabupaten ${desa.kabupaten}`}
+          width="74"
+          height="70"
+          fetchpriority="high"
+          class="logo-muat"
+        />
+        <p class="judul-muat">Web GIS Desa {desa.nama}</p>
+        <p class="subjudul-muat">Kecamatan {desa.kecamatan}, Kabupaten {desa.kabupaten}</p>
+        <div class="rel-muat" aria-hidden="true">
+          <span class="isi-muat" id="bilah-muat"></span>
+        </div>
+        <p class="status-muat" id="teks-layar-muat">Menyiapkan peta wilayah & {desa.fasilitas.length} fasilitas…</p>
+      </div>
+    </div>
+
     <a class="lewati" href="#peta-interaktif">Langsung ke peta</a>
 
     <header class="bilah-atas">
@@ -222,6 +242,44 @@ const tahunTampil = desa.tahunBerdiri === 1111 ? 'Belum terverifikasi' : String(
       modal.addEventListener('close', () => {
         tombolBuka.focus();
       });
+
+      const layarMuat = document.getElementById('layar-muat');
+      const teksMuat = document.getElementById('teks-layar-muat');
+      const kurangiGerak = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const mulai = performance.now();
+      const durasiMinimal = kurangiGerak ? 0 : 700;
+      let sudahTutup = false;
+
+      function tutupLayarMuat() {
+        if (sudahTutup || !layarMuat) return;
+        sudahTutup = true;
+        layarMuat.classList.add('penuh');
+        if (teksMuat) teksMuat.textContent = 'Peta siap ditampilkan';
+        if (kurangiGerak) {
+          layarMuat.hidden = true;
+          layarMuat.remove();
+          return;
+        }
+        window.setTimeout(() => {
+          layarMuat.classList.add('selesai');
+        }, 140);
+        window.setTimeout(() => {
+          layarMuat.hidden = true;
+          layarMuat.remove();
+        }, 460);
+      }
+
+      function ketikaPetaSiap() {
+        const sisa = Math.max(0, durasiMinimal - (performance.now() - mulai));
+        window.setTimeout(tutupLayarMuat, sisa);
+      }
+
+      if ((window as { __gisPetaSiap?: boolean }).__gisPetaSiap) {
+        ketikaPetaSiap();
+      } else {
+        window.addEventListener('gis:peta-siap', ketikaPetaSiap, { once: true });
+      }
+      window.setTimeout(tutupLayarMuat, 3500);
     </script>
   </body>
 </html>
