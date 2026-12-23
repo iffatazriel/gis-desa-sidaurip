@@ -36,10 +36,10 @@ const judul = hero ? `Sketsa wilayah Desa ${desa.nama}` : `Peta statis Desa ${de
     ))}
   </g>
   <g data-sketsa-lapisan="dusun">
-    {desa.dusun.map((dusun, i) => <polygon points={titik(dusun.poligon)} fill={warna[i % warna.length]} stroke={hero ? '#9fc595' : '#72936f'} stroke-width="1"/>)}
+    {desa.dusun.map((dusun, i) => <polygon data-sketsa-dusun={dusun.nama} points={titik(dusun.poligon)} fill={warna[i % warna.length]} stroke={hero ? '#9fc595' : '#72936f'} stroke-width="1"/>)}
     {desa.dusun.map(({ nama, titikLabel }) => {
       const [x, y] = posisi(titikLabel);
-      return <text x={x} y={y} text-anchor="middle" class="nama-sketsa">{nama}</text>;
+      return <text data-sketsa-dusun={nama} x={x} y={y} text-anchor="middle" class="nama-sketsa">{nama}</text>;
     })}
   </g>
   {!hero && <>
