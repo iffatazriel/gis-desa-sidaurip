@@ -1,6 +1,6 @@
 ---
 import { DESA_CONFIG as desa } from '../desa.config';
-import { warnaJalan, warnaPerairan, warnaJenisLahan } from '../peta-gaya';
+import { warnaJalan, warnaPerairan, warnaJenisLahan, warnaDusunPeta } from '../peta-gaya';
 interface Props {
   mode?: 'peta' | 'sampul';
   warnaKategori?: ReadonlyMap<string, string>;
@@ -20,7 +20,7 @@ const posisi = ([y, x]: number[]) => [
   tinggi / 2 - (y - (minY + maxY) / 2) * skala,
 ];
 const titik = (poligon: number[][]) => poligon.map((pasang) => posisi(pasang).join(',')).join(' ');
-const warna = hero ? ['#285d48', '#2e6650', '#22513d', '#346c52'] : ['#cedf98', '#b4d8ae', '#dbe7aa', '#a8cba9'];
+const warna = hero ? ['#285d48', '#2e6650', '#22513d', '#346c52'] : warnaDusunPeta;
 const warnaLahan = warnaJenisLahan(desa.lahan);
 const adaContoh = desa.contoh.batas || desa.contoh.poligonDusun;
 const judul = hero ? `Sketsa wilayah Desa ${desa.nama}` : `Peta statis Desa ${desa.nama}`;
@@ -36,7 +36,7 @@ const judul = hero ? `Sketsa wilayah Desa ${desa.nama}` : `Peta statis Desa ${de
     ))}
   </g>
   <g data-sketsa-lapisan="dusun">
-    {desa.dusun.map((dusun, i) => <polygon data-sketsa-dusun={dusun.nama} points={titik(dusun.poligon)} fill={warna[i % warna.length]} stroke={hero ? '#9fc595' : '#72936f'} stroke-width="1"/>)}
+    {desa.dusun.map((dusun, i) => <polygon data-sketsa-dusun={dusun.nama} points={titik(dusun.poligon)} fill={warna[i % warna.length]} fill-opacity={hero ? '1' : '0.45'} stroke={hero ? '#9fc595' : '#1f3a2c'} stroke-width={hero ? '1' : '1.4'} stroke-linejoin="round"/>)}
     {desa.dusun.map(({ nama, titikLabel }) => {
       const [x, y] = posisi(titikLabel);
       return <text data-sketsa-dusun={nama} x={x} y={y} text-anchor="middle" class="nama-sketsa">{nama}</text>;
@@ -53,7 +53,7 @@ const judul = hero ? `Sketsa wilayah Desa ${desa.nama}` : `Peta statis Desa ${de
       {desa.perairan.map(({ jalur }) => <polyline points={titik(jalur)}/>)}
     </g>
   </>}
-  <polygon data-sketsa-lapisan="batas" points={titik(desa.batas)} fill="none" stroke={hero ? '#cbde9e' : '#285847'} stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon data-sketsa-lapisan="batas" points={titik(desa.batas)} fill="none" stroke={hero ? '#cbde9e' : '#b45309'} stroke-width={hero ? '2.5' : '3'} stroke-linejoin="round"/>
   {!hero && desa.fasilitas.map(({ titik, kategori }) => {
     const [x, y] = posisi(titik);
     return <circle data-pin-sketsa cx={x} cy={y} r="5.5" fill={warnaKategori?.get(kategori)} stroke="#fffaf0" stroke-width="1.8"/>;

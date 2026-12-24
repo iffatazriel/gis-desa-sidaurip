@@ -1,0 +1,192 @@
+---
+import { DESA_CONFIG as desa } from '../desa.config';
+import '@fontsource-variable/plus-jakarta-sans/wght.css';
+import '../styles/global.css';
+
+interface Props {
+  judul: string;
+  deskripsi: string;
+  aktif: 'dashboard' | 'peta' | 'profil';
+  layarPenuh?: boolean;
+}
+
+const { judul, deskripsi, aktif, layarPenuh = false } = Astro.props;
+const navigasi: { id: 'dashboard' | 'peta' | 'profil'; label: string; href: string }[] = [
+  { id: 'dashboard', label: 'Dashboard', href: '/' },
+  { id: 'peta', label: 'Peta', href: '/peta' },
+  { id: 'profil', label: 'Profil & Statistik', href: '/profil' },
+];
+---
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={deskripsi} />
+    <meta name="theme-color" content="#1b4d35" />
+    <link rel="icon" type="image/jpeg" href="/logo-brebes.jpg" />
+    <script is:inline>
+      try {
+        const tersimpan = localStorage.getItem('tema-gis');
+        document.documentElement.dataset.theme = tersimpan === 'dark' ? 'dark' : 'light';
+      } catch {
+        document.documentElement.dataset.theme = 'light';
+      }
+    </script>
+    <title>{judul}</title>
+    <slot name="head" />
+  </head>
+  <body class:list={[layarPenuh && 'aplikasi-gis']}>
+    <slot name="awal" />
+    <a class="lewati" href="#isi">Langsung ke konten</a>
+
+    <header class="bilah-atas">
+      <div class="kiri-bilah">
+        <a href="/" class="merek-app" aria-label={`Beranda Web GIS Desa ${desa.nama}`}>
+          <img
+            src="/logo-brebes.jpg"
+            alt={`Lambang Kabupaten ${desa.kabupaten}`}
+            width="34"
+            height="32"
+            fetchpriority="high"
+            class="logo-daerah"
+          />
+          <span class="teks-merek">Web GIS Desa {desa.nama}</span>
+        </a>
+
+        <nav class="nav-utama" id="nav-utama" aria-label="Navigasi utama">
+          {navigasi.map(({ id, label, href }) => (
+            <a href={href} aria-current={aktif === id ? 'page' : undefined}>{label}</a>
+          ))}
+        </nav>
+      </div>
+
+      <div class="kanan-bilah">
+        <form class="cari-global" id="form-cari-global" action="/peta" method="get" role="search">
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <circle cx="10.5" cy="10.5" r="6.5"/>
+            <path d="m16 16 4 4"/>
+          </svg>
+          <input
+            id="input-cari-global"
+            name="cari"
+            type="search"
+            placeholder="Cari dusun atau fasilitas…"
+            aria-label="Cari dusun atau fasilitas"
+            autocomplete="off"
+          />
+        </form>
+
+        <button
+          type="button"
+          id="tombol-tema"
+          class="tombol-tema"
+          aria-label="Ganti tema terang atau gelap"
+          aria-pressed="false"
+          title="Ganti tema"
+        >
+          <svg class="ikon-bulan" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
+          </svg>
+          <svg class="ikon-matahari" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          id="toggle-nav-mobile"
+          class="tombol-menu-mobile"
+          aria-controls="nav-mobile"
+          aria-expanded="false"
+          aria-label="Buka menu navigasi"
+        >
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="nav-mobile" class="nav-mobile" hidden>
+      <nav aria-label="Navigasi seluler">
+        {navigasi.map(({ id, label, href }) => (
+          <a href={href} aria-current={aktif === id ? 'page' : undefined}>{label}</a>
+        ))}
+      </nav>
+      <form class="cari-mobile" action="/peta" method="get" role="search">
+        <input
+          name="cari"
+          type="search"
+          placeholder="Cari dusun atau fasilitas…"
+          aria-label="Cari dusun atau fasilitas"
+          autocomplete="off"
+        />
+        <button type="submit" class="tombol-primer">Cari</button>
+      </form>
+    </div>
+
+    <main id="isi" class:list={[layarPenuh ? 'utama-gis' : 'utama-halaman']}>
+      <slot />
+    </main>
+
+    {!layarPenuh && (
+      <footer class="kaki-halaman">
+        <p>Web GIS Desa {desa.nama} · Kecamatan {desa.kecamatan}, Kabupaten {desa.kabupaten}</p>
+      </footer>
+    )}
+
+    <script>
+      const tombolTema = document.getElementById('tombol-tema') as HTMLButtonElement | null;
+      const metaTema = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+
+      function terapkanTema(tema: 'light' | 'dark', simpan: boolean) {
+        document.documentElement.dataset.theme = tema;
+        tombolTema?.setAttribute('aria-pressed', String(tema === 'dark'));
+        const label = tema === 'dark' ? 'Beralih ke tema terang' : 'Beralih ke tema gelap';
+        tombolTema?.setAttribute('aria-label', label);
+        tombolTema?.setAttribute('title', label);
+        metaTema?.setAttribute('content', tema === 'dark' ? '#111513' : '#1b4d35');
+        if (simpan) {
+          try {
+            localStorage.setItem('tema-gis', tema);
+          } catch {
+            // Abaikan bila penyimpanan browser diblokir.
+          }
+        }
+        window.dispatchEvent(new CustomEvent('gis:ganti-tema', { detail: { tema } }));
+      }
+
+      const temaAwal = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+      terapkanTema(temaAwal, false);
+
+      tombolTema?.addEventListener('click', () => {
+        const berikutnya = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        terapkanTema(berikutnya, true);
+      });
+
+      const tombolMenu = document.getElementById('toggle-nav-mobile') as HTMLButtonElement | null;
+      const navMobile = document.getElementById('nav-mobile');
+      if (tombolMenu && navMobile) {
+        const aturMenu = (buka: boolean) => {
+          navMobile.hidden = !buka;
+          tombolMenu.setAttribute('aria-expanded', String(buka));
+          tombolMenu.setAttribute('aria-label', buka ? 'Tutup menu navigasi' : 'Buka menu navigasi');
+        };
+        tombolMenu.addEventListener('click', () => {
+          aturMenu(navMobile.hidden);
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && !navMobile.hidden) {
+            aturMenu(false);
+            tombolMenu.focus();
+          }
+        });
+        window.matchMedia('(min-width: 821px)').addEventListener('change', (e) => {
+          if (e.matches) aturMenu(false);
+        });
+      }
+    </script>
+  </body>
+</html>

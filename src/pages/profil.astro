@@ -1,0 +1,103 @@
+---
+import Layout from '../layouts/Layout.astro';
+import StatistikDesa from '../components/StatistikDesa.astro';
+import { DESA_CONFIG as desa } from '../desa.config';
+
+const angka = new Intl.NumberFormat('id-ID');
+const tahunTampil = desa.tahunBerdiri === 1111 ? 'Belum terverifikasi' : String(desa.tahunBerdiri);
+const judul = `Profil & Statistik | Web GIS Desa ${desa.nama}`;
+const deskripsi = `Profil wilayah, batas administratif, potensi desa, dan statistik kependudukan Desa ${desa.nama}, Kecamatan ${desa.kecamatan}, Kabupaten ${desa.kabupaten}.`;
+---
+<Layout judul={judul} deskripsi={deskripsi} aktif="profil">
+  <div class="wadah-halaman">
+    <section class="kepala-halaman-profil" aria-labelledby="judul-profil">
+      <div>
+        <h1 id="judul-profil">Profil & Statistik Desa {desa.nama}</h1>
+        <p class="subjudul-halaman">
+          Kecamatan {desa.kecamatan}, Kabupaten {desa.kabupaten}, {desa.provinsi}. Rujukan batas definitif mengacu pada Perbup Brebes No. 91 Tahun 2020.
+        </p>
+      </div>
+      <a href="/peta" class="tombol-sekunder">Lihat Peta Interaktif</a>
+    </section>
+
+    <dl class="pita-ringkasan" aria-label={`Data pokok Desa ${desa.nama}`}>
+      <div>
+        <dt>Luas Wilayah (BIG)</dt>
+        <dd class="num">{angka.format(desa.luasKm2)} <small>km²</small></dd>
+      </div>
+      <div>
+        <dt>Penduduk{desa.contoh.statistik ? ' (contoh)' : ''}</dt>
+        <dd class="num">{angka.format(desa.penduduk)} <small>jiwa</small></dd>
+      </div>
+      <div>
+        <dt>Fasilitas Terpetakan</dt>
+        <dd class="num">{desa.fasilitas.length} <small>titik</small></dd>
+      </div>
+      <div>
+        <dt>Tahun Berdiri</dt>
+        <dd class="teks-status-tahun">{tahunTampil}</dd>
+      </div>
+    </dl>
+
+    <div class="kisi-profil">
+      <section class="kartu-portal blok-info" aria-labelledby="judul-sejarah">
+        <div>
+          <h2 id="judul-sejarah">Gambaran & Sejarah Singkat</h2>
+          <p>{desa.profil.ringkasan}</p>
+          <p>{desa.profil.sejarah}</p>
+        </div>
+        <a href={desa.profil.sumber.url} target="_blank" rel="noopener noreferrer" class="tautan-sumber">
+          Rujukan: {desa.profil.sumber.nama} <span aria-hidden="true">↗</span>
+        </a>
+      </section>
+
+      <section class="kartu-portal blok-info" aria-labelledby="judul-batas-admin">
+        <h2 id="judul-batas-admin">Batas Administratif</h2>
+        <dl class="daftar-pasangan">
+          {desa.profil.tetangga.map(({ arah, nama }) => (
+            <div><dt>{arah}</dt><dd>{nama}</dd></div>
+          ))}
+          <div><dt>Zona dusun</dt><dd>{desa.dusun.map((d) => d.nama).join(', ')}</dd></div>
+        </dl>
+      </section>
+    </div>
+
+    <section class="kartu-portal blok-potensi" aria-labelledby="judul-potensi">
+      <div class="kepala-blok">
+        <div>
+          <h2 id="judul-potensi">Potensi Wilayah</h2>
+          <p class="catatan-blok">
+            {desa.contoh.potensi
+              ? 'Daftar awal potensi desa yang dapat dilengkapi dari pendataan lapangan.'
+              : 'Potensi lokal dan pengembangan wilayah desa.'}
+          </p>
+        </div>
+        {desa.contoh.potensi && <span class="label-status peringatan">Draf awal</span>}
+      </div>
+      <div class="kisi-potensi">
+        {desa.potensi.map(({ kategori, judul, deskripsi }) => (
+          <article class="item-potensi">
+            <span class="kategori-potensi">{kategori}</span>
+            <h3>{judul}</h3>
+            <p>{deskripsi}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="bagian-statistik" aria-labelledby="judul-statistik">
+      <div class="kepala-blok">
+        <div>
+          <h2 id="judul-statistik">Statistik Kependudukan</h2>
+          <p class="catatan-blok">
+            {desa.contoh.statistik
+              ? 'Rekap contoh sementara untuk memperlihatkan struktur grafik kependudukan.'
+              : 'Rekap jumlah penduduk dan persentase menurut kelompok.'}
+          </p>
+        </div>
+        {desa.contoh.statistik && <span class="label-status peringatan">Data contoh</span>}
+      </div>
+      <StatistikDesa />
+    </section>
+  </div>
+</Layout>

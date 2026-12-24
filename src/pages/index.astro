@@ -1,285 +1,146 @@
 ---
+import Layout from '../layouts/Layout.astro';
+import SketsaPeta from '../components/SketsaPeta.astro';
 import { DESA_CONFIG as desa } from '../desa.config';
-import PetaDesa from '../components/PetaDesa.astro';
-import StatistikDesa from '../components/StatistikDesa.astro';
-import '@fontsource-variable/plus-jakarta-sans/wght.css';
-import '../styles/global.css';
+import { ambilWarnaKategori } from '../peta-gaya';
 
 const angka = new Intl.NumberFormat('id-ID');
-const judulHalaman = `Web GIS Desa ${desa.nama} | ${desa.kecamatan}, ${desa.kabupaten}`;
-const tahunTampil = desa.tahunBerdiri === 1111 ? 'Belum terverifikasi' : String(desa.tahunBerdiri);
+const jumlahKategori = new Map<string, number>();
+for (const { kategori } of desa.fasilitas) {
+  jumlahKategori.set(kategori, (jumlahKategori.get(kategori) ?? 0) + 1);
+}
+const daftarKategori = Array.from(jumlahKategori, ([nama, jumlah], i) => ({
+  nama,
+  jumlah,
+  warna: ambilWarnaKategori(nama, i),
+}));
+const warnaKategori = new Map(daftarKategori.map(({ nama, warna }) => [nama, warna]));
+const sorotanPotensi = desa.potensi.slice(0, 2);
+const judul = `Dashboard | Web GIS Desa ${desa.nama}`;
+const deskripsi = `Portal Web GIS Desa ${desa.nama}, Kecamatan ${desa.kecamatan}, Kabupaten ${desa.kabupaten}. Jelajahi peta 3D/2D batas definitif BIG, ${desa.dusun.length} zona dusun, dan ${desa.fasilitas.length} fasilitas desa.`;
 ---
-<!doctype html>
-<html lang="id">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={`Web GIS interaktif Desa ${desa.nama}, Kecamatan ${desa.kecamatan}, Kabupaten ${desa.kabupaten}. Peta batas resmi BIG, zona dusun, dan direktori ${desa.fasilitas.length} fasilitas desa.`} />
-    <meta name="theme-color" content="#1b4938" />
-    <link rel="icon" type="image/jpeg" href="/logo-brebes.jpg" />
-    <title>{judulHalaman}</title>
-    <noscript><style>#layar-muat{display:none!important}</style></noscript>
-  </head>
-  <body class="aplikasi-gis">
-    <div id="layar-muat" class="layar-muat" role="status" aria-live="polite" aria-label={`Memuat Web GIS Desa ${desa.nama}`}>
-      <div class="kartu-muat">
-        <img
-          src="/logo-brebes.jpg"
-          alt={`Lambang Kabupaten ${desa.kabupaten}`}
-          width="74"
-          height="70"
-          fetchpriority="high"
-          class="logo-muat"
-        />
-        <p class="judul-muat">Web GIS Desa {desa.nama}</p>
-        <p class="subjudul-muat">Kecamatan {desa.kecamatan}, Kabupaten {desa.kabupaten}</p>
-        <div class="rel-muat" aria-hidden="true">
-          <span class="isi-muat" id="bilah-muat"></span>
-        </div>
-        <p class="status-muat" id="teks-layar-muat">Menyiapkan peta wilayah & {desa.fasilitas.length} fasilitas…</p>
-      </div>
-    </div>
+<Layout judul={judul} deskripsi={deskripsi} aktif="dashboard">
+  <div class="wadah-halaman">
+    <section class="kisi-dashboard-atas" aria-labelledby="judul-dashboard">
+      <div class="kolom-hero">
+        <h1 id="judul-dashboard">Dashboard Informasi Desa {desa.nama}</h1>
+        <p class="deskripsi-hero">
+          Pantau peta batas definitif BIG, sebaran {desa.fasilitas.length} fasilitas umum, dan {desa.dusun.length} zona dusun di Kecamatan {desa.kecamatan}, Kabupaten {desa.kabupaten}.
+        </p>
 
-    <a class="lewati" href="#peta-interaktif">Langsung ke peta</a>
-
-    <header class="bilah-atas">
-      <div class="identitas-app">
-        <img
-          src="/logo-brebes.jpg"
-          alt={`Lambang Kabupaten ${desa.kabupaten}`}
-          width="36"
-          height="34"
-          fetchpriority="high"
-          class="logo-daerah"
-        />
-        <div class="judul-app">
-          <h1>Web GIS Desa {desa.nama}</h1>
-          <p>Kecamatan {desa.kecamatan}, Kabupaten {desa.kabupaten}</p>
-        </div>
-      </div>
-
-      <div class="kanan-bilah">
-        <dl class="ringkasan-bilah" aria-label="Ringkasan wilayah desa">
-          <div>
-            <dt>Luas (BIG)</dt>
-            <dd class="num">{angka.format(desa.luasKm2)} km²</dd>
+        <dl class="kisi-metrik-utama" aria-label="Ringkasan data desa">
+          <div class="kartu-metrik">
+            <dt>Fasilitas Terpetakan</dt>
+            <dd class="num">{desa.fasilitas.length} <small>titik</small></dd>
           </div>
-          <div>
-            <dt>Fasilitas</dt>
-            <dd class="num">{desa.fasilitas.length} titik</dd>
-          </div>
-          <div>
-            <dt>Zona dusun</dt>
-            <dd class="num">{desa.dusun.length}</dd>
+          <div class="kartu-metrik">
+            <dt>Luas Wilayah (BIG)</dt>
+            <dd class="num">{angka.format(desa.luasKm2)} <small>km²</small></dd>
           </div>
         </dl>
 
-        <div class="aksi-bilah">
-          <button
-            type="button"
-            id="toggle-panel-mobile"
-            class="tombol-filter-mobile"
-            aria-controls="panel-kiri"
-            aria-expanded="false"
-            aria-label="Buka panel filter dan fasilitas"
-          >
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M4 6h16M7 12h10M10 18h4"/>
+        <div class="aksi-hero">
+          <a href="/peta" class="tombol-primer">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/>
+              <path d="M9 3v15M15 6v15"/>
             </svg>
-            <span>Filter</span>
-          </button>
-
-          <button type="button" id="buka-profil" class="tombol-profil" aria-label="Buka profil dan statistik desa">
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-              <path d="M4 19h16M7 15V9m5 6V5m5 10v-4"/>
-            </svg>
-            <span class="label-lengkap">Profil & Statistik</span>
-            <span class="label-singkat" aria-hidden="true">Profil</span>
-          </button>
+            <span>Buka Peta Desa</span>
+          </a>
+          <a href="/profil" class="tombol-sekunder">Profil & Statistik</a>
         </div>
       </div>
-    </header>
 
-    <main id="isi" class="utama-gis">
-      <PetaDesa />
-    </main>
-
-    <dialog id="modal-profil" class="modal-profil" aria-labelledby="judul-modal-profil">
-      <div class="kepala-modal">
-        <div class="identitas-modal">
-          <img
-            src="/logo-brebes.jpg"
-            alt={`Lambang Kabupaten ${desa.kabupaten}`}
-            width="34"
-            height="32"
-            class="logo-daerah"
-          />
-          <div>
-            <h2 id="judul-modal-profil">Desa {desa.nama}</h2>
-            <p>Kecamatan {desa.kecamatan}, Kabupaten {desa.kabupaten}, {desa.provinsi}</p>
-          </div>
+      <article class="kartu-portal kartu-pratinjau-peta">
+        <div class="kepala-kartu-portal">
+          <h2>Peta Wilayah Desa {desa.nama}</h2>
+          <a href="/peta" class="tautan-kartu">Buka Peta ↗</a>
         </div>
-        <button type="button" id="tutup-profil" class="tombol-ikon" aria-label="Tutup profil dan statistik" autofocus>×</button>
-      </div>
+        <a href="/peta" class="bingkai-sketsa-beranda" aria-label={`Buka peta interaktif 3D dan 2D Desa ${desa.nama}`}>
+          <SketsaPeta warnaKategori={warnaKategori} />
+        </a>
+        <p class="kaki-pratinjau-peta">
+          Batas Definitif BIG · {desa.dusun.length} zona dusun (estimasi) · {desa.fasilitas.length} fasilitas
+        </p>
+      </article>
+    </section>
 
-      <div class="tab-modal" role="tablist" aria-label="Bagian informasi desa">
-        <button type="button" role="tab" id="tab-modal-profil" aria-selected="true" aria-controls="panel-modal-profil">
-          Profil & Potensi
-        </button>
-        <button type="button" role="tab" id="tab-modal-statistik" aria-selected="false" aria-controls="panel-modal-statistik">
-          Statistik Penduduk
-          {desa.contoh.statistik && <span class="label-status peringatan">Contoh</span>}
-        </button>
-      </div>
-
-      <div class="isi-modal">
-        <div id="panel-modal-profil" role="tabpanel" aria-labelledby="tab-modal-profil" class="konten-tab-modal">
-          <dl class="pita-ringkasan" aria-label="Data pokok Desa Ragatunjung">
-            <div>
-              <dt>Luas wilayah (BIG)</dt>
-              <dd class="num">{angka.format(desa.luasKm2)} <small>km²</small></dd>
-            </div>
-            <div>
-              <dt>Penduduk{desa.contoh.statistik ? ' (contoh)' : ''}</dt>
-              <dd class="num">{angka.format(desa.penduduk)} <small>jiwa</small></dd>
-            </div>
-            <div>
-              <dt>Fasilitas terpetakan</dt>
-              <dd class="num">{desa.fasilitas.length} <small>titik</small></dd>
-            </div>
-            <div>
-              <dt>Tahun berdiri</dt>
-              <dd class="teks-status-tahun">{tahunTampil}</dd>
-            </div>
-          </dl>
-
-          <div class="kisi-profil">
-            <section class="blok-info" aria-labelledby="judul-sejarah">
-              <div>
-                <h3 id="judul-sejarah">Gambaran & sejarah singkat</h3>
-                <p>{desa.profil.ringkasan}</p>
-                <p>{desa.profil.sejarah}</p>
-              </div>
-              <a href={desa.profil.sumber.url} target="_blank" rel="noopener noreferrer" class="tautan-sumber">
-                Rujukan: {desa.profil.sumber.nama} <span aria-hidden="true">↗</span>
+    <section class="kisi-dashboard-tengah" aria-label="Ringkasan fasilitas dan wilayah">
+      <article class="kartu-portal">
+        <div class="kepala-kartu-portal">
+          <h2>Sebaran Fasilitas</h2>
+          <a href="/peta" class="tautan-kartu">Semua di Peta</a>
+        </div>
+        <ul class="daftar-kategori-beranda">
+          {daftarKategori.map(({ nama, jumlah, warna }) => (
+            <li>
+              <a href={`/peta?kategori=${encodeURIComponent(nama)}`}>
+                <span class="titik-kategori" style={`--warna-pin: ${warna}`} aria-hidden="true"></span>
+                <span class="nama-baris">{nama}</span>
+                <span class="angka-baris num">{jumlah} titik</span>
               </a>
-            </section>
+            </li>
+          ))}
+        </ul>
+      </article>
 
-            <section class="blok-info" aria-labelledby="judul-batas-admin">
-              <h3 id="judul-batas-admin">Batas administratif</h3>
-              <dl class="daftar-pasangan">
-                {desa.profil.tetangga.map(({ arah, nama }) => (
-                  <div><dt>{arah}</dt><dd>{nama}</dd></div>
-                ))}
-                <div><dt>Zona dusun</dt><dd>{desa.dusun.map((d) => d.nama).join(', ')}</dd></div>
-              </dl>
-            </section>
-          </div>
-
-          <section class="blok-potensi" aria-labelledby="judul-potensi">
-            <div class="kepala-blok">
-              <div>
-                <h3 id="judul-potensi">Potensi wilayah</h3>
-                <p class="catatan-blok">
-                  {desa.contoh.potensi
-                    ? 'Daftar awal potensi desa yang dapat dilengkapi dari pendataan lapangan.'
-                    : 'Potensi lokal dan pengembangan wilayah desa.'}
-                </p>
-              </div>
-              {desa.contoh.potensi && <span class="label-status peringatan">Draf awal</span>}
-            </div>
-            <div class="kisi-potensi">
-              {desa.potensi.map(({ kategori, judul, deskripsi }) => (
-                <article class="item-potensi">
-                  <span class="kategori-potensi">{kategori}</span>
-                  <h4>{judul}</h4>
-                  <p>{deskripsi}</p>
-                </article>
+      <article class="kartu-portal">
+        <div class="kepala-kartu-portal">
+          <h2>Wilayah & Potensi Desa</h2>
+          <a href="/profil" class="tautan-kartu">Selengkapnya</a>
+        </div>
+        <div class="isi-wilayah-beranda">
+          <dl class="daftar-pasangan">
+            {desa.profil.tetangga.map(({ arah, nama }) => (
+              <div><dt>{arah}</dt><dd>{nama}</dd></div>
+            ))}
+          </dl>
+          <div class="sorotan-potensi">
+            <h3>Sorotan Potensi{desa.contoh.potensi && <span class="label-status peringatan">Draf awal</span>}</h3>
+            <ul>
+              {sorotanPotensi.map(({ kategori, judul, deskripsi }) => (
+                <li>
+                  <strong>{judul}</strong>
+                  <span>{kategori}: {deskripsi}</span>
+                </li>
               ))}
-            </div>
-          </section>
+            </ul>
+          </div>
         </div>
+      </article>
+    </section>
 
-        <div id="panel-modal-statistik" role="tabpanel" aria-labelledby="tab-modal-statistik" class="konten-tab-modal" hidden>
-          <StatistikDesa />
-        </div>
+    <section class="pita-unduh-beranda" aria-labelledby="judul-unduh-beranda">
+      <div>
+        <h2 id="judul-unduh-beranda">Unduh Data Spasial Desa</h2>
+        <p>Ekspor inventaris {desa.fasilitas.length} fasilitas (CSV) dan lapisan poligon wilayah (GeoJSON) Desa {desa.nama}.</p>
       </div>
-    </dialog>
+      <div class="aksi-unduh-beranda">
+        <button type="button" id="beranda-unduh-csv" class="tombol-primer">Unduh CSV</button>
+        <button type="button" id="beranda-unduh-geojson" class="tombol-sekunder">Unduh GeoJSON</button>
+      </div>
+    </section>
+  </div>
 
-    <script>
-      const tombolBuka = document.getElementById('buka-profil') as HTMLButtonElement;
-      const tombolTutup = document.getElementById('tutup-profil') as HTMLButtonElement;
-      const modal = document.getElementById('modal-profil') as HTMLDialogElement;
-      const tabProfil = document.getElementById('tab-modal-profil') as HTMLButtonElement;
-      const tabStatistik = document.getElementById('tab-modal-statistik') as HTMLButtonElement;
-      const panelProfil = document.getElementById('panel-modal-profil') as HTMLElement;
-      const panelStatistik = document.getElementById('panel-modal-statistik') as HTMLElement;
+  <script>
+    import { DESA_CONFIG as desa } from '../desa.config';
+    import { fasilitasCSV, desaGeoJSON } from '../ekspor-desa';
 
-      function pilihTabModal(tab: 'profil' | 'statistik') {
-        const adalahProfil = tab === 'profil';
-        tabProfil.setAttribute('aria-selected', String(adalahProfil));
-        tabStatistik.setAttribute('aria-selected', String(!adalahProfil));
-        panelProfil.hidden = !adalahProfil;
-        panelStatistik.hidden = adalahProfil;
-        if (!adalahProfil) {
-          window.dispatchEvent(new CustomEvent('gis:buka-statistik'));
-        }
-      }
+    function unduh(nama: string, jenis: string, isi: string) {
+      const berkas = URL.createObjectURL(new Blob([isi], { type: jenis }));
+      const link = document.createElement('a');
+      const desaSlug = desa.nama.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+      link.href = berkas;
+      link.download = `${desaSlug || 'desa'}-${nama}`;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(berkas), 1000);
+    }
 
-      tabProfil.addEventListener('click', () => pilihTabModal('profil'));
-      tabStatistik.addEventListener('click', () => pilihTabModal('statistik'));
-
-      tombolBuka.addEventListener('click', () => {
-        modal.showModal();
-        if (tabStatistik.getAttribute('aria-selected') === 'true') {
-          window.dispatchEvent(new CustomEvent('gis:buka-statistik'));
-        }
-      });
-      tombolTutup.addEventListener('click', () => modal.close());
-      modal.addEventListener('click', (event) => {
-        if (event.target === modal) modal.close();
-      });
-      modal.addEventListener('close', () => {
-        tombolBuka.focus();
-      });
-
-      const layarMuat = document.getElementById('layar-muat');
-      const teksMuat = document.getElementById('teks-layar-muat');
-      const kurangiGerak = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const mulai = performance.now();
-      const durasiMinimal = kurangiGerak ? 0 : 700;
-      let sudahTutup = false;
-
-      function tutupLayarMuat() {
-        if (sudahTutup || !layarMuat) return;
-        sudahTutup = true;
-        layarMuat.classList.add('penuh');
-        if (teksMuat) teksMuat.textContent = 'Peta siap ditampilkan';
-        if (kurangiGerak) {
-          layarMuat.hidden = true;
-          layarMuat.remove();
-          return;
-        }
-        window.setTimeout(() => {
-          layarMuat.classList.add('selesai');
-        }, 140);
-        window.setTimeout(() => {
-          layarMuat.hidden = true;
-          layarMuat.remove();
-        }, 460);
-      }
-
-      function ketikaPetaSiap() {
-        const sisa = Math.max(0, durasiMinimal - (performance.now() - mulai));
-        window.setTimeout(tutupLayarMuat, sisa);
-      }
-
-      if ((window as { __gisPetaSiap?: boolean }).__gisPetaSiap) {
-        ketikaPetaSiap();
-      } else {
-        window.addEventListener('gis:peta-siap', ketikaPetaSiap, { once: true });
-      }
-      window.setTimeout(tutupLayarMuat, 3500);
-    </script>
-  </body>
-</html>
+    document.getElementById('beranda-unduh-csv')?.addEventListener('click', () => {
+      unduh('fasilitas.csv', 'text/csv;charset=utf-8', fasilitasCSV(desa.fasilitas, desa.contoh.fasilitas));
+    });
+    document.getElementById('beranda-unduh-geojson')?.addEventListener('click', () => {
+      unduh('lapisan.geojson', 'application/geo+json', JSON.stringify(desaGeoJSON(desa), null, 2));
+    });
+  </script>
+</Layout>

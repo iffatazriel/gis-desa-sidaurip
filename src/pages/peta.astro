@@ -1,0 +1,72 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PetaDesa from '../components/PetaDesa.astro';
+import { DESA_CONFIG as desa } from '../desa.config';
+
+const judul = `Peta Interaktif | Web GIS Desa ${desa.nama}`;
+const deskripsi = `Peta interaktif 3D dan 2D Desa ${desa.nama}, Kecamatan ${desa.kecamatan}, Kabupaten ${desa.kabupaten}. Filter paket tampilan, kategori fasilitas, dan ${desa.dusun.length} zona dusun.`;
+---
+<Layout judul={judul} deskripsi={deskripsi} aktif="peta" layarPenuh={true}>
+  <noscript slot="head"><style>#layar-muat{display:none!important}</style></noscript>
+
+  <div slot="awal" id="layar-muat" class="layar-muat" role="status" aria-live="polite" aria-label={`Memuat Peta Desa ${desa.nama}`}>
+    <div class="kartu-muat">
+      <img
+        src="/logo-brebes.jpg"
+        alt={`Lambang Kabupaten ${desa.kabupaten}`}
+        width="74"
+        height="70"
+        fetchpriority="high"
+        class="logo-muat"
+      />
+      <p class="judul-muat">Peta Desa {desa.nama}</p>
+      <p class="subjudul-muat">Kecamatan {desa.kecamatan}, Kabupaten {desa.kabupaten}</p>
+      <div class="rel-muat" aria-hidden="true">
+        <span class="isi-muat" id="bilah-muat"></span>
+      </div>
+      <p class="status-muat" id="teks-layar-muat">Menyiapkan peta 3D & {desa.fasilitas.length} fasilitas…</p>
+    </div>
+  </div>
+
+  <PetaDesa />
+
+  <script>
+    const layarMuat = document.getElementById('layar-muat');
+    const teksMuat = document.getElementById('teks-layar-muat');
+    const kurangiGerak = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const mulai = performance.now();
+    const durasiMinimal = kurangiGerak ? 0 : 700;
+    let sudahTutup = false;
+
+    function tutupLayarMuat() {
+      if (sudahTutup || !layarMuat) return;
+      sudahTutup = true;
+      layarMuat.classList.add('penuh');
+      if (teksMuat) teksMuat.textContent = 'Peta siap ditampilkan';
+      if (kurangiGerak) {
+        layarMuat.hidden = true;
+        layarMuat.remove();
+        return;
+      }
+      window.setTimeout(() => {
+        layarMuat.classList.add('selesai');
+      }, 140);
+      window.setTimeout(() => {
+        layarMuat.hidden = true;
+        layarMuat.remove();
+      }, 460);
+    }
+
+    function ketikaPetaSiap() {
+      const sisa = Math.max(0, durasiMinimal - (performance.now() - mulai));
+      window.setTimeout(tutupLayarMuat, sisa);
+    }
+
+    if ((window as { __gisPetaSiap?: boolean }).__gisPetaSiap) {
+      ketikaPetaSiap();
+    } else {
+      window.addEventListener('gis:peta-siap', ketikaPetaSiap, { once: true });
+    }
+    window.setTimeout(tutupLayarMuat, 3500);
+  </script>
+</Layout>

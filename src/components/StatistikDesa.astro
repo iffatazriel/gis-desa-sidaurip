@@ -68,7 +68,7 @@ const totalJK = jenisKelamin.reduce((sum, item) => sum + item.nilai, 0);
             {jenisKelamin.map(({ label, nilai }, i) => (
               <tr>
                 <th scope="row">
-                  <span class="dot-jk" style={`background:${i === 0 ? '#1f5940' : '#d9a441'}`} aria-hidden="true"></span>
+                  <span class="dot-jk" style={`background:${i === 0 ? 'var(--primary)' : '#d9a441'}`} aria-hidden="true"></span>
                   {label}
                 </th>
                 <td class="num">{angka.format(nilai)} jiwa</td>
@@ -91,18 +91,23 @@ const totalJK = jenisKelamin.reduce((sum, item) => sum + item.nilai, 0);
   import { Chart, BarController, BarElement, DoughnutController, ArcElement, CategoryScale, LinearScale, Legend, Tooltip } from 'chart.js';
   Chart.register(BarController, BarElement, DoughnutController, ArcElement, CategoryScale, LinearScale, Legend, Tooltip);
   Chart.defaults.font.family = '"Plus Jakarta Sans Variable", system-ui, sans-serif';
-  Chart.defaults.color = '#44574d';
 
   const angka = new Intl.NumberFormat('id-ID');
-  let terinisialisasi = false;
   const daftarGrafik: Chart[] = [];
 
-  function muatGrafik() {
-    if (terinisialisasi) {
-      daftarGrafik.forEach((g) => g.resize());
-      return;
-    }
-    terinisialisasi = true;
+  function warnaTema() {
+    const gelap = document.documentElement.dataset.theme === 'dark';
+    return {
+      teks: gelap ? '#c8d2cc' : '#44574d',
+      grid: gelap ? '#2a332e' : '#e6ebe5',
+      primer: gelap ? '#3ea372' : '#1b4d35',
+      aksen: '#d9a441',
+      permukaan: gelap ? '#1b211e' : '#ffffff',
+    };
+  }
+
+  function buatSemuaGrafik() {
+    const tema = warnaTema();
     document.querySelectorAll<HTMLCanvasElement>('canvas[data-grafik]').forEach((canvas) => {
       const { satuan, data, jenis } = JSON.parse(canvas.dataset.grafik!);
       const rows = data as { label: string; pendek?: string; nilai: number }[];
@@ -112,10 +117,10 @@ const totalJK = jenisKelamin.reduce((sum, item) => sum + item.nilai, 0);
           labels: rows.map(({ label, pendek }) => pendek ?? label),
           datasets: [{
             data: rows.map(({ nilai }) => nilai),
-            backgroundColor: jenis === 'doughnut' ? ['#1f5940', '#d9a441'] : '#1f5940',
+            backgroundColor: jenis === 'doughnut' ? [tema.primer, tema.aksen] : tema.primer,
             borderRadius: jenis === 'bar' ? 3 : 0,
             borderWidth: jenis === 'doughnut' ? 2 : 0,
-            borderColor: '#ffffff',
+            borderColor: tema.permukaan,
           }],
         },
         options: {
@@ -128,12 +133,12 @@ const totalJK = jenisKelamin.reduce((sum, item) => sum + item.nilai, 0);
             x: {
               beginAtZero: true,
               suggestedMax: satuan === '%' ? 100 : undefined,
-              grid: { color: '#e6ebe5' },
-              ticks: { maxTicksLimit: 5, font: { size: 11 } },
+              grid: { color: tema.grid },
+              ticks: { maxTicksLimit: 5, color: tema.teks, font: { size: 11 } },
             },
             y: {
               grid: { display: false },
-              ticks: { autoSkip: false, font: { size: 11 } },
+              ticks: { autoSkip: false, color: tema.teks, font: { size: 11 } },
             },
           } : undefined,
           plugins: {
@@ -150,7 +155,27 @@ const totalJK = jenisKelamin.reduce((sum, item) => sum + item.nilai, 0);
     });
   }
 
-  window.addEventListener('gis:buka-statistik', () => {
-    window.requestAnimationFrame(muatGrafik);
-  });
+  function segarkanTemaGrafik() {
+    const tema = warnaTema();
+    daftarGrafik.forEach((chart) => {
+      const dataset = chart.data.datasets[0];
+      if ((chart.config as { type?: string }).type === 'doughnut') {
+        dataset.backgroundColor = [tema.primer, tema.aksen];
+        (dataset as { borderColor?: string }).borderColor = tema.permukaan;
+      } else {
+        dataset.backgroundColor = tema.primer;
+      }
+      const scales = chart.options.scales as {
+        x?: { grid?: { color?: string }; ticks?: { color?: string } };
+        y?: { ticks?: { color?: string } };
+      } | undefined;
+      if (scales?.x?.grid) scales.x.grid.color = tema.grid;
+      if (scales?.x?.ticks) scales.x.ticks.color = tema.teks;
+      if (scales?.y?.ticks) scales.y.ticks.color = tema.teks;
+      chart.update('none');
+    });
+  }
+
+  buatSemuaGrafik();
+  window.addEventListener('gis:ganti-tema', segarkanTemaGrafik);
 </script>
